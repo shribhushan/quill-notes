@@ -49,6 +49,11 @@ data class EditorState(
     val uuid: String = "",
     val title: String = "",
     val content: String = "",
+    /**
+     * Changes only when [title] / [content] were replaced by something other than typing (loading, undo,
+     * redo, a template). The text fields own what is typed and adopt text from here only on a new revision.
+     */
+    val textRevision: Int = 0,
     val type: NoteType = NoteType.NOTE,
     val mood: String? = null,
     val dueDate: Long? = null,
@@ -120,6 +125,7 @@ class EditorViewModel @Inject constructor(
     private var dirty = false
     private var loadedKey: String? = null
     private val saveMutex = Mutex()
+    private var textRevision = 0
 
     fun loadNote(noteId: Long?, noteType: String, initialContent: String? = null) {
         val key = "$noteId/$noteType"
@@ -137,14 +143,14 @@ class EditorViewModel @Inject constructor(
             viewModelScope.launch {
                 val note = repository.getNoteById(noteId)
                 persisted = note
-                _state.value = note?.toState() ?: EditorState(type = type, uuid = UUID.randomUUID().toString())
+                _state.value = (note?.toState() ?: EditorState(type = type, uuid = UUID.randomUUID().toString())).withNewText()
                 note?.let { observeAttachments(it.uuid) }
                 undoStack.clear()
                 redoStack.clear()
             }
         } else {
             val uuid = UUID.randomUUID().toString()
-            _state.value = EditorState(type = type, uuid = uuid, content = initialContent.orEmpty())
+            _state.value = EditorState(type = type, uuid = uuid, content = initialContent.orEmpty()).withNewText()
             observeAttachments(uuid)
             if (!initialContent.isNullOrBlank()) markDirty()
         }
@@ -156,7 +162,7 @@ class EditorViewModel @Inject constructor(
             it.copy(
                 title = template.title, content = template.content, tags = template.tags, color = template.color,
                 notebook = template.notebook, priority = template.priority, repeatRule = template.repeatRule
-            )
+            ).withNewText()
         }
         markDirty()
     }
@@ -221,7 +227,7 @@ class EditorViewModel @Inject constructor(
             content = previous.content,
             canUndo = undoStack.isNotEmpty(),
             canRedo = true
-        )
+        ).withNewText()
         markDirty()
     }
 
@@ -235,7 +241,7 @@ class EditorViewModel @Inject constructor(
             content = next.content,
             canUndo = true,
             canRedo = redoStack.isNotEmpty()
-        )
+        ).withNewText()
         markDirty()
     }
 
@@ -351,6 +357,9 @@ class EditorViewModel @Inject constructor(
             _state.update { it.copy(message = null, messageDate = null) }
         }
     }
+
+    /** Marks the text as replaced from outside the text fields, so they show it. */
+    private fun EditorState.withNewText() = copy(textRevision = ++this@EditorViewModel.textRevision)
 
     private fun editText(title: String? = null, content: String? = null) {
         val current = _state.value

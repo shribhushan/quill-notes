@@ -492,6 +492,7 @@ fun EditorContent(
                     MarkdownField(
                         state = fieldState,
                         text = state.content,
+                        textRevision = state.textRevision,
                         onTextChange = actions.onContentChange,
                         ink = ink,
                         accent = accent,
@@ -667,16 +668,21 @@ private fun TitleField(
         color = if (done) ink.copy(alpha = 0.5f) else ink,
         textDecoration = if (done) TextDecoration.LineThrough else TextDecoration.None
     )
+    // Owned here while typing; state.title can lag behind by a few letters (see EditorState.textRevision).
+    var title by remember(state.textRevision) { mutableStateOf(state.title) }
     BasicTextField(
-        value = state.title,
-        onValueChange = actions.onTitleChange,
+        value = title,
+        onValueChange = {
+            title = it
+            actions.onTitleChange(it)
+        },
         textStyle = style,
         cursorBrush = SolidColor(accent),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         modifier = modifier.focusRequester(focusRequester),
         decorationBox = { inner ->
             Box {
-                if (state.title.isEmpty()) {
+                if (title.isEmpty()) {
                     Text(
                         text = when (state.type) {
                             NoteType.NOTE -> stringResource(R.string.placeholder_title)

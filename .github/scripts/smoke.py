@@ -238,7 +238,11 @@ def s_create_note():
 def go_to_tabs(max_backs=4):
     """Presses back until a main tab screen (the create button, no text field) is showing."""
     for _ in range(max_backs):
-        _, nodes = dump_ui()
+        xml_text, nodes = dump_ui()
+        if f'package="{PKG}"' not in xml_text:
+            launch()              # an extra back press left the app
+            time.sleep(2.0)
+            continue
         editing = [n for n in nodes if n["cls"].endswith("EditText")]
         if match(nodes, r"^New (note|journal entry|task)$", "desc") and not editing:
             return True

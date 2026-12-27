@@ -87,8 +87,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 
 /**
  * Holds the note body's editing state: the text with its selection, which the formatting toolbar
- * and the voice/scan inserts act on. The note's canonical text still lives in the view-model;
- * this mirrors it and reports every change back through the `emit` callbacks.
+ * and the voice/scan inserts act on. This owns the text while it is being edited and reports every
+ * change through the `emit` callbacks; it takes text from the view-model only on a new revision.
  */
 @Stable
 class MarkdownFieldState(initialText: String = "") {
@@ -99,8 +99,15 @@ class MarkdownFieldState(initialText: String = "") {
 
     val text: String get() = value.text
 
-    /** Adopts [text] when it differs from what the field shows (undo, redo, loading a note). */
-    fun syncFrom(text: String) {
+    private var adoptedRevision: Int? = null
+
+    /**
+     * Adopts [text] when [revision] is new (undo, redo, loading a note). The same revision means [text] is
+     * our own typing coming back, possibly older than what is on screen; adopting that would drop letters.
+     */
+    fun syncFrom(text: String, revision: Int) {
+        if (revision == adoptedRevision) return
+        adoptedRevision = revision
         if (text == value.text) return
         val sel = value.selection
         value = TextFieldValue(text, TextRange(sel.start.coerceAtMost(text.length), sel.end.coerceAtMost(text.length)))
@@ -185,6 +192,7 @@ class MarkdownFieldState(initialText: String = "") {
 fun MarkdownField(
     state: MarkdownFieldState,
     text: String,
+    textRevision: Int,
     onTextChange: (String) -> Unit,
     ink: Color,
     accent: Color,
@@ -192,7 +200,7 @@ fun MarkdownField(
     modifier: Modifier = Modifier,
     minHeight: Dp = 360.dp
 ) {
-    LaunchedEffect(text) { state.syncFrom(text) }
+    LaunchedEffect(state, textRevision) { state.syncFrom(text, textRevision) }
     val transformation = remember(ink, accent) { MarkdownTransformation(ink, accent) }
     BasicTextField(
         value = state.value,
