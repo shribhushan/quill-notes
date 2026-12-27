@@ -8,7 +8,7 @@ Quill Notes to the Google Play Store.
 ## Part 1 — Pre-Publishing Setup
 
 ### 1.1 Android Studio & SDK
-- Install **Android Studio Hedgehog (2023.1)** or newer
+- Install a current **Android Studio** that supports Android Gradle Plugin 9.5 and SDK 37.1
 - Ensure SDK Platform **API 31, 34, and 35** are installed (SDK Manager → SDK Platforms)
 - Install **Build Tools 34.0.0+** (SDK Manager → SDK Tools)
 

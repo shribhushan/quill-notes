@@ -136,4 +136,17 @@ imported or deleted. Every note is re-uploaded under its new name on the first v
   and the code is about 20 MB because the R8 rules keep the Google API client, MSAL and Tink whole. A Play
   App Bundle delivers one ABI per phone. Options if size matters: an ABI filter for the sideload build,
   narrower keep rules, or ML Kit's Play-Services-delivered models (which need network on first use).
-- Compose BOM 2024.01 (Material 3 1.1.2) was deliberately not upgraded in this round.
+- Compose was upgraded to 1.13 / Material 3 1.5 (December 2026) with no intended visual change. It adds
+  about 5 MB of code to the sideload APK. `targetSdk` is still 35 and needs its own round of testing.
+
+## Next: visual refresh
+
+Enabled by the Compose upgrade. **Not started.** In order of visible effect:
+
+1. Note card grows into the editor and shrinks back (shared elements).
+2. Springy motion and haptics for ticking, pinning, swiping and switching tabs.
+3. Cleaner editor: Markdown symbols hidden except on the edited line, round checkboxes like the cards,
+   one floating toolbar instead of two stacked bars.
+4. Progressive blur behind the dock and status bar instead of the plain fade.
+5. Connected toggle buttons (List / Week, text size) and wavy progress (planner, sync).
+6. Collapsing headers.

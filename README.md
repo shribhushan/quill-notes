@@ -63,7 +63,7 @@ to sort and remind. See [`docs/PRIVACY.md`](docs/PRIVACY.md) for the full policy
 
 | Layer | Technology |
 |---|---|
-| Language / UI | Kotlin 1.9, Jetpack Compose (BOM 2024.01), Material 3, Glance 1.1 for widgets |
+| Language / UI | Kotlin 2.4, Jetpack Compose 1.13 (BOM 2026.12), Material 3 1.5, Glance 1.1 for widgets |
 | Architecture | MVVM + repository; pure logic (merge, Markdown, search, stats) kept free of Android so it is unit-tested on the JVM |
 | DI / storage | Hilt, Room 2.6 (schema v4, explicit migrations, no destructive fallback), DataStore |
 | Background | WorkManager (auto-sync), AlarmManager (reminders) |
