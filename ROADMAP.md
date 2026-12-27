@@ -146,7 +146,7 @@ imported or deleted. Every note is re-uploaded under its new name on the first v
 | Note card grows into the editor and back | Implemented for Notes, Journal and Planner on phones; not from search results, and not in the two-pane layout, where the editor is already open. |
 | Springy motion and haptics | Implemented: Material's expressive motion scheme, dock, headers; vibration for ticking, swiping, tabs and choices. |
 | Cleaner editor | Implemented: Markdown markers hidden except on the edited line, round checkboxes, one toolbar with the colours behind its first button. |
-| Progressive blur | Implemented on Android 13 and later; Android 12 keeps the plain fade. |
+| Progressive blur | Implemented with the platform blur on the two edge strips only. Compose's full-page progressive blur was dropped: the CI emulator crashed when it drew. |
 | Connected choice buttons, wavy progress | Implemented: Planner and Journal views, text size, planner progress, sync. |
 | Collapsing headers | Implemented on Notes, Journal, Planner and Settings. |
 

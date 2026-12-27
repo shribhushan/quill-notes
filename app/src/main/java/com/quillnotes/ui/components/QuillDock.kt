@@ -109,16 +109,15 @@ fun QuillDock(
 @Composable
 fun BottomFade(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val bg = MaterialTheme.colorScheme.background
-    // With the page blurred beneath (see edgeBlur) a light veil is enough; without blur it must hide the text.
-    val veil = if (SupportsEdgeBlur) 0.5f else 0.85f
+    // The page is already blurred beneath this (see edgeBlur), so a light veil is enough.
     Box(
         modifier = modifier
             .fillMaxWidth()
             .background(
                 Brush.verticalGradient(
                     0f to bg.copy(alpha = 0f),
-                    0.45f to bg.copy(alpha = veil),
-                    1f to bg.copy(alpha = if (SupportsEdgeBlur) 0.8f else 1f)
+                    0.45f to bg.copy(alpha = 0.5f),
+                    1f to bg.copy(alpha = 0.8f)
                 )
             ),
         contentAlignment = Alignment.BottomCenter

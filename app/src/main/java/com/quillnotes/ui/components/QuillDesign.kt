@@ -373,6 +373,6 @@ fun BoxScope.StatusBarScrim() {
             .align(Alignment.TopCenter)
             .fillMaxWidth()
             .windowInsetsTopHeight(WindowInsets.statusBars)
-            .background(MaterialTheme.colorScheme.background.copy(alpha = if (SupportsEdgeBlur) 0.6f else 0.94f))
+            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f))
     )
 }

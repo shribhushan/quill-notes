@@ -2,7 +2,6 @@
 
 package com.quillnotes.ui.components
 
-import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -40,13 +39,22 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.CompositingStrategy
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.blur.BlurRadiusSpec
-import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -106,28 +114,65 @@ private val NoteBoundsSpring = spring(
 
 // ── Edge blur ─────────────────────────────────────────────
 
-/** Blur that varies across a surface needs Android 13; older phones keep the plain fade. */
-val SupportsEdgeBlur: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-
 /**
- * Softly blurs a scrolling page where it passes under the status bar / compact header ([top]) and
- * under the floating dock ([bottom]). The middle of the page is untouched.
+ * Softly blurs a scrolling page where it passes under the status bar / compact header ([top]) and under
+ * the floating dock ([bottom]).
+ *
+ * Only those two strips are drawn a second time, through the platform's own blur, and faded into the
+ * sharp page. Compose's progressive blur would run a shader over the whole page on every frame.
  */
-fun Modifier.edgeBlur(top: Dp, bottom: Dp): Modifier =
-    if (!SupportsEdgeBlur) this
-    else blur {
-        val height = size.height
-        if (height > top + bottom && height > 0.dp) {
-            blurRadiusSpec = BlurRadiusSpec.verticalGradient(
-                listOf(
-                    BlurStop(0f, if (top > 0.dp) 14.dp else 0.dp),
-                    BlurStop(top / height, 0.dp),
-                    BlurStop(1f - bottom / height, 0.dp),
-                    BlurStop(1f, 16.dp)
-                )
-            )
+@Composable
+fun Modifier.edgeBlur(top: Dp, bottom: Dp): Modifier {
+    val background = MaterialTheme.colorScheme.background
+    val page = rememberGraphicsLayer()
+    val topStrip = rememberBlurStrip()
+    val bottomStrip = rememberBlurStrip()
+    return drawWithContent {
+        page.record { this@drawWithContent.drawContent() }
+        drawLayer(page)
+        val topPx = top.toPx().coerceAtMost(size.height / 2)
+        val bottomPx = bottom.toPx().coerceAtMost(size.height / 2)
+        if (topPx >= 1f) {
+            drawStrip(topStrip, page, background, y = 0f, height = topPx, strongAtTop = true)
+        }
+        if (bottomPx >= 1f) {
+            drawStrip(bottomStrip, page, background, y = size.height - bottomPx, height = bottomPx, strongAtTop = false)
         }
     }
+}
+
+private class BlurStrip(val blurred: GraphicsLayer, val masked: GraphicsLayer)
+
+@Composable
+private fun rememberBlurStrip(): BlurStrip {
+    val blurred = rememberGraphicsLayer()
+    val masked = rememberGraphicsLayer()
+    return remember(blurred, masked) { BlurStrip(blurred, masked) }
+}
+
+private fun DrawScope.drawStrip(
+    strip: BlurStrip, page: GraphicsLayer, background: Color, y: Float, height: Float, strongAtTop: Boolean
+) {
+    val area = IntSize(size.width.toInt(), height.toInt())
+    val radius = 10.dp.toPx()
+    strip.blurred.renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
+    strip.blurred.record(area) {
+        drawRect(background) // so the blurred copy hides the sharp text beneath it
+        translate(top = -y) { drawLayer(page) }
+    }
+    strip.masked.compositingStrategy = CompositingStrategy.Offscreen
+    strip.masked.record(area) {
+        drawLayer(strip.blurred)
+        drawRect(
+            Brush.verticalGradient(
+                if (strongAtTop) listOf(Color.Black, Color.Black, Color.Transparent)
+                else listOf(Color.Transparent, Color.Black, Color.Black)
+            ),
+            blendMode = BlendMode.DstIn
+        )
+    }
+    translate(top = y) { drawLayer(strip.masked) }
+}
 
 // ── Collapsing header ─────────────────────────────────────
 
@@ -145,7 +190,7 @@ fun BoxScope.CompactHeader(
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val bg = MaterialTheme.colorScheme.background
-    val solid = if (SupportsEdgeBlur) 0.8f else 0.96f
+    val solid = 0.8f
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn() + slideInVertically(spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow)) { it / 3 },
