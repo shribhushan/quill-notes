@@ -380,8 +380,12 @@ class ScreenshotTest {
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
         val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "screenshots").apply { mkdirs() }
-        fun frames(name: String) = repeat(3) { i ->
-            compose.mainClock.advanceTimeBy(96)
+        fun frames(name: String) = repeat(4) { i ->
+            // One frame at a time, letting layout and drawing run in between as they do on a phone.
+            repeat(5) {
+                compose.mainClock.advanceTimeByFrame()
+                compose.waitForIdle()
+            }
             File(dir, "50_${name}_${i + 1}.png").outputStream().use {
                 compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
             }

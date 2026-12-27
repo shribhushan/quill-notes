@@ -11,6 +11,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -99,6 +100,9 @@ fun Modifier.sharedNote(noteId: Long?, shape: Shape = MaterialTheme.shapes.mediu
         this@sharedNote.sharedBounds(
             sharedContentState = rememberSharedContentState("note-$noteId"),
             animatedVisibilityScope = screen,
+            // The old text leaves before the new text is readable, so the two never overlap legibly.
+            enter = fadeIn(tween(durationMillis = 180, delayMillis = 40)),
+            exit = fadeOut(tween(durationMillis = 90)),
             boundsTransform = { _, _ -> NoteBoundsSpring },
             resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter),
             clipInOverlayDuringTransition = OverlayClip(shape)
@@ -165,7 +169,7 @@ private fun DrawScope.drawStrip(
         drawLayer(strip.blurred)
         drawRect(
             Brush.verticalGradient(
-                if (strongAtTop) listOf(Color.Black, Color.Black, Color.Transparent)
+                if (strongAtTop) listOf(Color.Black, Color.Black, Color.Black, Color.Transparent)
                 else listOf(Color.Transparent, Color.Black, Color.Black)
             ),
             blendMode = BlendMode.DstIn
@@ -190,7 +194,7 @@ fun BoxScope.CompactHeader(
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val bg = MaterialTheme.colorScheme.background
-    val solid = 0.8f
+    val solid = 0.94f // the title must not compete with text sliding beneath it
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn() + slideInVertically(spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow)) { it / 3 },
@@ -201,7 +205,7 @@ fun BoxScope.CompactHeader(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.verticalGradient(0f to bg.copy(alpha = solid), 0.72f to bg.copy(alpha = solid), 1f to bg.copy(alpha = 0f)))
+                .background(Brush.verticalGradient(0f to bg.copy(alpha = solid), 0.86f to bg.copy(alpha = solid), 1f to bg.copy(alpha = 0f)))
                 .statusBarsPadding()
                 .height(CompactHeaderHeight + 8.dp)
                 .padding(start = ScreenGutter, end = ScreenGutter, bottom = 8.dp)
