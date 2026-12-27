@@ -84,6 +84,7 @@ import com.quillnotes.ui.components.SectionLabel
 import com.quillnotes.ui.components.StatusBarScrim
 import com.quillnotes.ui.components.SwipeAction
 import com.quillnotes.ui.components.TaskRow
+import com.quillnotes.ui.components.labelWhenEmpty
 import com.quillnotes.ui.components.trashSwipeAction
 import com.quillnotes.ui.theme.QuillTheme
 import com.quillnotes.ui.util.headerDate
@@ -489,7 +490,7 @@ private fun QuickAddField(
                         submit()
                         focusManager.clearFocus()
                     }),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().labelWhenEmpty(placeholder, text.isEmpty())
                 )
             }
             if (showTodayToggle) Surface(

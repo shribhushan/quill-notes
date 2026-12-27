@@ -60,6 +60,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -197,6 +199,13 @@ fun CircleIconButton(
         }
     }
 }
+
+/**
+ * Names an empty text field for screen readers. A placeholder drawn behind the field is hidden from them,
+ * and once there is text the text itself must be read, so the label only applies while it is empty.
+ */
+fun Modifier.labelWhenEmpty(label: String, isEmpty: Boolean): Modifier =
+    if (isEmpty) semantics { contentDescription = label } else this
 
 @Composable
 fun SearchPill(

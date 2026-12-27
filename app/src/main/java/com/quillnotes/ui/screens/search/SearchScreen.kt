@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -73,6 +74,7 @@ import com.quillnotes.ui.components.EmptyState
 import com.quillnotes.ui.components.QuillChip
 import com.quillnotes.ui.components.ScreenGutter
 import com.quillnotes.ui.components.bleed
+import com.quillnotes.ui.components.labelWhenEmpty
 import com.quillnotes.ui.theme.QuillTheme
 import com.quillnotes.ui.util.relativeTime
 import com.quillnotes.ui.util.LocalTimeText
@@ -94,8 +96,10 @@ fun SearchScreen(
     viewModel: SearchViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    // Results lag behind by the debounce; the filters must reflect taps at once.
+    val query by viewModel.query.collectAsState()
     SearchContent(
-        state = state,
+        state = state.copy(query = query),
         actions = SearchActions(
             onBack = onBack,
             onTextChange = viewModel::onTextChange,
@@ -121,6 +125,17 @@ fun SearchContent(
     val focusManager = LocalFocusManager.current
     LaunchedEffect(autoFocus) { if (autoFocus) focus.requestFocus() }
     val q = state.query
+
+    // The field owns its text. Feeding it a value that comes back through a flow would hand it stale
+    // text while the user types, which moves the cursor and scrambles the word ("milk" -> "kmil").
+    var text by rememberSaveable { mutableStateOf(q.text) }
+    val onTextChange: (String) -> Unit = {
+        text = it
+        actions.onTextChange(it)
+    }
+    // After process death the saved text comes back but the ViewModel starts empty.
+    LaunchedEffect(Unit) { if (text != q.text) actions.onTextChange(text) }
+    val fieldLabel = stringResource(R.string.search_everything)
 
     Column(
         modifier
@@ -150,28 +165,31 @@ fun SearchContent(
                 Icon(Icons.Rounded.Search, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) {
-                    if (q.text.isEmpty()) {
-                        Text(stringResource(R.string.search_everything), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+                    if (text.isEmpty()) {
+                        Text(fieldLabel, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
                     }
                     BasicTextField(
-                        value = q.text,
-                        onValueChange = actions.onTextChange,
+                        value = text,
+                        onValueChange = onTextChange,
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
                         cursorBrush = SolidColor(scheme.primary),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focus)
+                            .labelWhenEmpty(fieldLabel, text.isEmpty())
                     )
                 }
-                if (q.text.isNotEmpty()) {
+                if (text.isNotEmpty()) {
                     Icon(
                         Icons.Rounded.Close,
                         contentDescription = stringResource(R.string.clear_search),
                         tint = scheme.onSurfaceVariant,
                         modifier = Modifier
                             .size(36.dp)
-                            .clickable { actions.onTextChange("") }
+                            .clickable { onTextChange("") }
                             .padding(7.dp)
                     )
                 }

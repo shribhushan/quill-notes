@@ -143,6 +143,7 @@ def step(name, fn):
         say(f"    FAILED: {name}: {e}")
         try:
             shot("FAILED_" + re.sub(r"\W+", "_", name))
+            go_to_tabs()          # do not strand the following steps on the screen that failed
         except Exception:  # noqa: BLE001
             pass
 
