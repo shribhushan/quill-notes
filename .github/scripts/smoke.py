@@ -146,6 +146,13 @@ def tap_node(pattern, timeout=20, field="any"):
     return node
 
 
+def hide_keyboard():
+    """The keyboard covers the tab bar; back closes it without leaving the screen."""
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        key(4)
+        time.sleep(1.5)
+
+
 def edit_fields():
     _, nodes = dump_ui()
     return [n for n in nodes if n["cls"].endswith("EditText")]
@@ -275,9 +282,11 @@ def s_planner():
     if not wait_for(r"Smoke task", timeout=15, save_as="ui_07_planner_task"):
         raise AssertionError("the new task did not appear in the planner")
     shot("07_planner_task")
+    hide_keyboard()
 
 
 def s_journal():
+    hide_keyboard()
     tap_node(r"^Journal$", field="desc")
     if not wait_for(r"Journal", field="text", timeout=15):
         raise AssertionError("journal screen did not open")
@@ -286,7 +295,10 @@ def s_journal():
 
 
 def s_search():
-    tap_node(r"^Notes$", field="desc")
+    hide_keyboard()
+    _, nodes = dump_ui()
+    if match(nodes, r"^Notes$", "desc"):  # the selected tab shows its name as text instead
+        tap_node(r"^Notes$", field="desc")
     wait_for(r"Smoke test", timeout=15)
     tap_node(r"Search notes, journal and tasks", timeout=15)
     time.sleep(1.0)
