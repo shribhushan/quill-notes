@@ -1,5 +1,21 @@
 package com.quillnotes.ui.screens.editor
 
+import com.quillnotes.ui.theme.QuillTheme
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -24,10 +40,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.FormatBold
-import androidx.compose.material.icons.rounded.FormatIndentDecrease
-import androidx.compose.material.icons.rounded.FormatIndentIncrease
+import androidx.compose.material.icons.automirrored.rounded.FormatIndentDecrease
+import androidx.compose.material.icons.automirrored.rounded.FormatIndentIncrease
 import androidx.compose.material.icons.rounded.FormatItalic
-import androidx.compose.material.icons.rounded.FormatListBulleted
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Link
@@ -95,7 +111,15 @@ class MarkdownFieldState(initialText: String = "") {
     var value by mutableStateOf(TextFieldValue(initialText, TextRange(initialText.length)))
         private set
     var hasFocus by mutableStateOf(false)
-    internal var layout: TextLayoutResult? = null
+    internal var layout by mutableStateOf<TextLayoutResult?>(null)
+
+    /** The lines the caret or selection touches, or null when not editing. Their Markdown is shown as typed. */
+    internal val editedLines: IntRange?
+        get() {
+            if (!hasFocus) return null
+            val lines = Markdown.lines(value.text)
+            return Markdown.lineAt(lines, value.selection.min).index..Markdown.lineAt(lines, value.selection.max).index
+        }
 
     val text: String get() = value.text
 
@@ -201,7 +225,9 @@ fun MarkdownField(
     minHeight: Dp = 360.dp
 ) {
     LaunchedEffect(state, textRevision) { state.syncFrom(text, textRevision) }
-    val transformation = remember(ink, accent) { MarkdownTransformation(ink, accent) }
+    val editedLines by remember(state) { derivedStateOf { state.editedLines } }
+    val transformation = remember(ink, accent, editedLines) { MarkdownTransformation(ink, accent, editedLines) }
+    val haptics = LocalHapticFeedback.current
     BasicTextField(
         value = state.value,
         onValueChange = { state.onUserChange(it, onTextChange) },
@@ -214,16 +240,47 @@ fun MarkdownField(
             .fillMaxWidth()
             .defaultMinSize(minHeight = minHeight)
             .onFocusChanged { state.hasFocus = it.isFocused }
-            .checklistTaps(state) { line -> state.toggleChecklist(line, onTextChange) },
+            .checklistTaps(state) { line ->
+                haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)
+                state.toggleChecklist(line, onTextChange)
+            },
         decorationBox = { inner ->
             Box {
                 if (state.value.text.isEmpty()) {
                     Text(text = placeholder, style = MaterialTheme.typography.bodyLarge, color = ink.copy(alpha = 0.38f))
                 }
-                inner()
+                Box(Modifier.drawBehind { drawCheckCircles(state, ink, accent) }) { inner() }
             }
         }
     )
+}
+
+/** Draws the round checkboxes, matching the ones on cards, where the text reserves room for them. */
+private fun DrawScope.drawCheckCircles(state: MarkdownFieldState, ink: Color, accent: Color) {
+    val layout = state.layout ?: return
+    val text = state.value.text
+    if (layout.layoutInput.text.length != text.length) return // laid out for older text; the next frame draws it
+    val radius = 9.5.dp.toPx()
+    for (line in Markdown.lines(text)) {
+        if (line.kind != LineKind.CHECK) continue
+        val slot = layout.getBoundingBox(line.markerStart)
+        val center = Offset(slot.center.x, slot.center.y)
+        if (line.checked) {
+            drawCircle(accent, radius, center)
+            val tick = Path().apply {
+                moveTo(center.x - radius * 0.42f, center.y + radius * 0.04f)
+                lineTo(center.x - radius * 0.1f, center.y + radius * 0.36f)
+                lineTo(center.x + radius * 0.46f, center.y - radius * 0.3f)
+            }
+            drawPath(
+                tick,
+                color = if (accent.luminance() > 0.45f) Color.Black.copy(alpha = 0.8f) else Color.White,
+                style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+        } else {
+            drawCircle(ink.copy(alpha = 0.5f), radius - 1.dp.toPx(), center, style = Stroke(1.8.dp.toPx()))
+        }
+    }
 }
 
 /**
@@ -245,10 +302,15 @@ private fun Modifier.checklistTaps(state: MarkdownFieldState, onToggle: (lineInd
 
 /**
  * Styles Markdown in place. The text is never changed, only drawn differently, one character for
- * one character, so the cursor and the IME behave exactly as with plain text: markers are dimmed,
- * `- [ ]` is drawn as a box, `- ` as a bullet.
+ * one character, so the cursor and the IME behave exactly as with plain text. Markers (`##`, `**`,
+ * link addresses) become zero-width except on [editedLines], where they show dimmed so they can be
+ * changed; `- [ ]` leaves room for a round checkbox and `- ` becomes a bullet.
  */
-class MarkdownTransformation(private val ink: Color, private val accent: Color) : VisualTransformation {
+class MarkdownTransformation(
+    private val ink: Color,
+    private val accent: Color,
+    private val editedLines: IntRange? = null
+) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val raw = text.text
         val chars = raw.toCharArray()
@@ -257,15 +319,20 @@ class MarkdownTransformation(private val ink: Color, private val accent: Color) 
             if (end > start) styles += AnnotatedString.Range(style, start, end)
         }
         val dim = SpanStyle(color = ink.copy(alpha = 0.32f))
+        val lines = Markdown.lines(raw)
+        fun marker(start: Int, end: Int, line: Int) {
+            if (editedLines != null && line in editedLines) add(start, end, dim)
+            else for (i in start until end) chars[i] = ZERO_WIDTH
+        }
 
-        for (line in Markdown.lines(raw)) {
+        for (line in lines) {
             when (line.kind) {
                 LineKind.CHECK -> {
                     val m = line.markerStart
-                    chars[m] = if (line.checked) '☑' else '☐'
+                    chars[m] = CHECK_SLOT
                     // The rest of "- [ ] " becomes zero-width so the box sits right before the text.
-                    for (i in 1..4) chars[m + i] = '​'
-                    add(m, m + 1, SpanStyle(color = if (line.checked) accent else ink.copy(alpha = 0.72f), fontSize = 22.sp))
+                    for (i in 1..4) chars[m + i] = ZERO_WIDTH
+                    add(m, m + 1, SpanStyle(color = Color.Transparent, fontSize = 22.sp)) // drawn by drawCheckCircles
                     if (line.checked) {
                         add(line.contentStart, line.end, SpanStyle(textDecoration = TextDecoration.LineThrough, color = ink.copy(alpha = 0.45f)))
                     }
@@ -278,11 +345,11 @@ class MarkdownTransformation(private val ink: Color, private val accent: Color) 
                 LineKind.HEADING -> {
                     val size = when (line.level) { 1 -> 24.sp; 2 -> 21.sp; else -> 19.sp }
                     add(line.start, line.end, SpanStyle(fontSize = size, fontWeight = FontWeight.SemiBold))
-                    add(line.start, line.contentStart, dim)
+                    marker(line.start, line.contentStart, line.index)
                 }
                 LineKind.QUOTE -> {
                     add(line.start, line.end, SpanStyle(fontStyle = FontStyle.Italic, color = ink.copy(alpha = 0.7f)))
-                    add(line.start, line.contentStart, dim)
+                    marker(line.start, line.contentStart, line.index)
                 }
                 LineKind.PLAIN -> Unit
             }
@@ -300,11 +367,18 @@ class MarkdownTransformation(private val ink: Color, private val accent: Color) 
                 SpanType.URL -> add(s.start, s.end, SpanStyle(color = accent, textDecoration = TextDecoration.Underline))
             }
             if (s.type != SpanType.URL) {
-                add(s.start, s.contentStart, dim)
-                add(s.contentEnd, s.end, dim)
+                val line = Markdown.lineAt(lines, s.start).index
+                marker(s.start, s.contentStart, line)
+                marker(s.contentEnd, s.end, line)
             }
         }
         return TransformedText(AnnotatedString(String(chars), styles), OffsetMapping.Identity)
+    }
+
+    companion object {
+        const val ZERO_WIDTH = '\u200B'
+        /** A box glyph, drawn transparent: it only holds the space for the round checkbox. */
+        const val CHECK_SLOT = '\u2610'
     }
 }
 
@@ -326,31 +400,66 @@ class FormatActions(
     val onScan: () -> Unit = {}
 )
 
-/** One row of formatting and insert tools above the keyboard; scrolls sideways on narrow screens. */
+/**
+ * The editor's one floating toolbar: formatting and insert tools that scroll sideways, and behind the
+ * first button the note's colours. It sits below the text, never over it, so the caret stays in view.
+ */
 @Composable
-fun FormatBar(actions: FormatActions, ink: Color, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+fun EditorToolbar(
+    actions: FormatActions,
+    noteColor: Color?,
+    colors: @Composable () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val quill = QuillTheme.colors
+    val ink = quill.dockSelectedContainer
+    var showColors by rememberSaveable { mutableStateOf(false) }
+    Surface(
+        shape = CircleShape,
+        color = quill.dockContainer,
+        contentColor = ink,
+        shadowElevation = 8.dp,
+        modifier = modifier.fillMaxWidth()
     ) {
+        Row(Modifier.height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .clickable { showColors = !showColors },
+                contentAlignment = Alignment.Center
+            ) {
+                if (showColors) {
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.format_color_close), tint = ink, modifier = Modifier.size(22.dp))
+                } else {
+                    Icon(Icons.Rounded.Palette, contentDescription = stringResource(R.string.format_color), tint = noteColor ?: ink.copy(alpha = 0.82f), modifier = Modifier.size(22.dp))
+                }
+            }
+            ToolDivider(ink)
+            AnimatedContent(showColors, label = "toolbar", modifier = Modifier.weight(1f)) { picking ->
+                if (picking) colors() else FormatTools(actions, ink)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FormatTools(actions: FormatActions, ink: Color) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+        ToolButton(Icons.Rounded.Checklist, R.string.format_checklist, ink, actions.onChecklist)
         ToolButton(Icons.Rounded.FormatBold, R.string.format_bold, ink, actions.onBold)
         ToolButton(Icons.Rounded.FormatItalic, R.string.format_italic, ink, actions.onItalic)
         ToolButton(Icons.Rounded.Title, R.string.format_heading, ink, actions.onHeading)
-        ToolDivider(ink)
-        ToolButton(Icons.Rounded.Checklist, R.string.format_checklist, ink, actions.onChecklist)
-        ToolButton(Icons.Rounded.FormatListBulleted, R.string.format_bullets, ink, actions.onBullets)
+        ToolButton(Icons.AutoMirrored.Rounded.FormatListBulleted, R.string.format_bullets, ink, actions.onBullets)
         ToolButton(Icons.Rounded.FormatListNumbered, R.string.format_numbered, ink, actions.onNumbered)
-        ToolButton(Icons.Rounded.FormatIndentDecrease, R.string.format_outdent, ink, actions.onOutdent)
-        ToolButton(Icons.Rounded.FormatIndentIncrease, R.string.format_indent, ink, actions.onIndent)
+        ToolButton(Icons.AutoMirrored.Rounded.FormatIndentDecrease, R.string.format_outdent, ink, actions.onOutdent)
+        ToolButton(Icons.AutoMirrored.Rounded.FormatIndentIncrease, R.string.format_indent, ink, actions.onIndent)
         ToolDivider(ink)
-        ToolButton(Icons.Rounded.Link, R.string.format_link, ink, actions.onLink)
         ToolButton(Icons.Rounded.Image, R.string.format_gallery, ink, actions.onGallery)
         ToolButton(Icons.Rounded.PhotoCamera, R.string.format_camera, ink, actions.onCamera)
         ToolButton(Icons.Rounded.Mic, R.string.format_voice, ink, actions.onVoice)
         ToolButton(Icons.Rounded.DocumentScanner, R.string.format_scan, ink, actions.onScan)
+        ToolButton(Icons.Rounded.Link, R.string.format_link, ink, actions.onLink)
     }
 }
 

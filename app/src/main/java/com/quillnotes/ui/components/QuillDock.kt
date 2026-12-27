@@ -2,6 +2,10 @@
 
 package com.quillnotes.ui.components
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandHorizontally
@@ -105,14 +109,16 @@ fun QuillDock(
 @Composable
 fun BottomFade(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val bg = MaterialTheme.colorScheme.background
+    // With the page blurred beneath (see edgeBlur) a light veil is enough; without blur it must hide the text.
+    val veil = if (SupportsEdgeBlur) 0.5f else 0.85f
     Box(
         modifier = modifier
             .fillMaxWidth()
             .background(
                 Brush.verticalGradient(
                     0f to bg.copy(alpha = 0f),
-                    0.45f to bg.copy(alpha = 0.85f),
-                    1f to bg
+                    0.45f to bg.copy(alpha = veil),
+                    1f to bg.copy(alpha = if (SupportsEdgeBlur) 0.8f else 1f)
                 )
             ),
         contentAlignment = Alignment.BottomCenter
@@ -137,8 +143,12 @@ private fun DockItem(
         label = "dockItemContent"
     )
     val interaction = remember { MutableInteractionSource() }
+    val haptics = LocalHapticFeedback.current
     Surface(
-        onClick = onClick,
+        onClick = {
+            if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            onClick()
+        },
         shape = CircleShape,
         color = container,
         contentColor = content,
@@ -162,7 +172,7 @@ private fun DockItem(
             )
             AnimatedVisibility(
                 visible = selected,
-                enter = fadeIn() + expandHorizontally(),
+                enter = fadeIn() + expandHorizontally(spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow)),
                 exit = fadeOut() + shrinkHorizontally()
             ) {
                 Text(

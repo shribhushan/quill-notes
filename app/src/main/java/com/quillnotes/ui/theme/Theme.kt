@@ -1,5 +1,6 @@
 package com.quillnotes.ui.theme
 
+import androidx.compose.material3.MotionScheme
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -82,6 +83,7 @@ fun QuillTheme(
     CompositionLocalProvider(LocalQuillColors provides extended) {
         MaterialTheme(
             colorScheme = scheme,
+            motionScheme = MotionScheme.expressive(),
             typography = quillTypography(fontScale),
             shapes = QuillShapes,
             content = content

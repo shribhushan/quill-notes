@@ -474,4 +474,6 @@
     <string name="task_mark_complete">पूर्ण के रूप में चिह्नित करें</string>
     <string name="task_mark_incomplete">अपूर्ण के रूप में चिह्नित करें</string>
     <string name="msg_camera_unavailable">इस फ़ोन पर कोई कैमरा ऐप उपलब्ध नहीं है</string>
+    <string name="format_color">नोट का रंग</string>
+    <string name="format_color_close">फ़ॉर्मेटिंग पर वापस</string>
 </resources>

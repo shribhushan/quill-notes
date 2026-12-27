@@ -3,7 +3,7 @@
 A calm, privacy-first Android notebook: notes, journal and planner in one place, encrypted on the phone and
 backed up to your own Google Drive only when you ask. Available in English, हिन्दी and मराठी.
 
-**Version 2.3.0** · Android 12+ (API 31) · Kotlin + Jetpack Compose · no ads, no analytics, no account
+**Version 2.4.0** · Android 12+ (API 31) · Kotlin + Jetpack Compose · no ads, no analytics, no account
 
 ## Design
 

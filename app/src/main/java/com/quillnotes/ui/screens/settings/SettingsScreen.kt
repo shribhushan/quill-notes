@@ -2,6 +2,16 @@
 
 package com.quillnotes.ui.screens.settings
 
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.derivedStateOf
+import com.quillnotes.ui.components.ChoiceButtons
+import com.quillnotes.ui.components.Choice
+import com.quillnotes.ui.components.topBlurHeight
+import com.quillnotes.ui.components.edgeBlur
+import com.quillnotes.ui.components.CompactHeader
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
@@ -277,11 +287,16 @@ fun SettingsScreen(
 fun SettingsContent(state: SettingsUiState, actions: SettingsActions, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     var showTimePicker by remember { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    val compactAt = with(LocalDensity.current) { 96.dp.roundToPx() }
+    val compact by remember(scroll, compactAt) { derivedStateOf { scroll.value > compactAt } }
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Box(modifier.fillMaxSize().background(scheme.background)) {
     Column(
-        modifier
+        Modifier
             .fillMaxSize()
-            .background(scheme.background)
-            .verticalScroll(rememberScrollState())
+            .edgeBlur(top = topBlurHeight(statusTop, compact), bottom = 0.dp)
+            .verticalScroll(scroll)
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = ScreenGutter)
@@ -434,6 +449,18 @@ fun SettingsContent(state: SettingsUiState, actions: SettingsActions, modifier: 
                 )
             }
         }
+    }
+    CompactHeader(
+        visible = compact,
+        title = stringResource(R.string.settings),
+        leading = {
+            CircleIconButton(
+                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.back),
+                onClick = actions.onBack
+            )
+        }
+    )
     }
 
     if (showTimePicker) {
@@ -636,38 +663,14 @@ private fun MiniCard(color: Color, ink: Color, height: androidx.compose.ui.unit.
 
 @Composable
 private fun FontSizeControl(selected: String, onSelect: (String) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Surface(
-        shape = CircleShape,
-        color = scheme.surfaceVariant,
-        modifier = Modifier.fillMaxWidth().height(60.dp)
-    ) {
-        Row(Modifier.padding(5.dp)) {
-            listOf(
-                Triple("small", R.string.text_size_small, 15.sp),
-                Triple("medium", R.string.text_size_default, 19.sp),
-                Triple("large", R.string.text_size_large, 24.sp)
-            ).forEach { (key, label, sample) ->
-                val isSelected = key == selected
-                val bg by animateColorAsState(if (isSelected) scheme.onBackground else Color.Transparent, label = "fontSeg")
-                val fg by animateColorAsState(if (isSelected) scheme.background else scheme.onSurfaceVariant, label = "fontSegFg")
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .background(bg)
-                        .clickable(role = Role.RadioButton, onClick = { onSelect(key) }),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Aa", fontFamily = QuillSerif, fontSize = sample, color = fg)
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = fg)
-                }
-            }
-        }
+    val choices = listOf(
+        Triple("small", R.string.text_size_small, 15.sp),
+        Triple("medium", R.string.text_size_default, 19.sp),
+        Triple("large", R.string.text_size_large, 24.sp)
+    ).map { (key, label, size) ->
+        Choice(key, stringResource(label), sample = { color -> Text("Aa", fontFamily = QuillSerif, fontSize = size, color = color) })
     }
+    ChoiceButtons(choices, selected, onSelect, Modifier.fillMaxWidth(), fill = true, height = 56.dp)
 }
 
 // ── Rows ──────────────────────────────────────────────────

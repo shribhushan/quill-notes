@@ -139,14 +139,15 @@ imported or deleted. Every note is re-uploaded under its new name on the first v
 - Compose was upgraded to 1.13 / Material 3 1.5 (December 2026) with no intended visual change. It adds
   about 5 MB of code to the sideload APK. `targetSdk` is still 35 and needs its own round of testing.
 
-## Next: visual refresh
+## Visual refresh (v2.4.0)
 
-Enabled by the Compose upgrade. **Not started.** In order of visible effect:
+| Item | Status |
+|---|---|
+| Note card grows into the editor and back | Implemented for Notes, Journal and Planner on phones; not from search results, and not in the two-pane layout, where the editor is already open. |
+| Springy motion and haptics | Implemented: Material's expressive motion scheme, dock, headers; vibration for ticking, swiping, tabs and choices. |
+| Cleaner editor | Implemented: Markdown markers hidden except on the edited line, round checkboxes, one toolbar with the colours behind its first button. |
+| Progressive blur | Implemented on Android 13 and later; Android 12 keeps the plain fade. |
+| Connected choice buttons, wavy progress | Implemented: Planner and Journal views, text size, planner progress, sync. |
+| Collapsing headers | Implemented on Notes, Journal, Planner and Settings. |
 
-1. Note card grows into the editor and shrinks back (shared elements).
-2. Springy motion and haptics for ticking, pinning, swiping and switching tabs.
-3. Cleaner editor: Markdown symbols hidden except on the edited line, round checkboxes like the cards,
-   one floating toolbar instead of two stacked bars.
-4. Progressive blur behind the dock and status bar instead of the plain fade.
-5. Connected toggle buttons (List / Week, text size) and wavy progress (planner, sync).
-6. Collapsing headers.
+Frame rates have not been measured on a physical phone, in particular scrolling with the blur.

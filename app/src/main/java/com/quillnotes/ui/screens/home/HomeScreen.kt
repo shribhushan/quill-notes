@@ -2,6 +2,13 @@
 
 package com.quillnotes.ui.screens.home
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import com.quillnotes.ui.components.sharedNote
+import com.quillnotes.ui.components.topBlurHeight
+import com.quillnotes.ui.components.edgeBlur
+import com.quillnotes.ui.components.CompactHeader
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -288,8 +295,10 @@ fun HomeContent(
     state: HomeUiState,
     actions: HomeActions,
     modifier: Modifier = Modifier,
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState()
 ) {
+    val compact by remember(gridState) { derivedStateOf { gridState.firstVisibleItemIndex > 0 } }
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val pinned = remember(state.notes) { state.notes.filter { it.isPinned } }
@@ -314,7 +323,8 @@ fun HomeContent(
             ),
             verticalItemSpacing = 12.dp,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize()
+            state = gridState,
+            modifier = Modifier.fillMaxSize().edgeBlur(top = topBlurHeight(statusTop, compact), bottom = DockClearance + navBottom)
         ) {
             item(key = "header", span = StaggeredGridItemSpan.FullLine) {
                 HomeHeader(state, actions, onTemplates = { showTemplates = true })
@@ -366,6 +376,13 @@ fun HomeContent(
         }
 
         StatusBarScrim()
+        CompactHeader(visible = compact, title = sectionTitleShort(state)) {
+            CircleIconButton(
+                icon = Icons.Rounded.Search,
+                contentDescription = stringResource(R.string.search_everything),
+                onClick = actions.onOpenSearch
+            )
+        }
 
         AnimatedVisibility(
             visible = state.isSelectionMode,
@@ -435,6 +452,11 @@ fun HomeContent(
         )
     }
 }
+
+/** The compact header names what is being looked at: the active filter, or simply "Notes". */
+@Composable
+private fun sectionTitleShort(state: HomeUiState): String =
+    if (state.filter == NoteFilter.All) stringResource(R.string.nav_notes) else sectionTitle(state)
 
 @Composable
 private fun sectionTitle(state: HomeUiState): String = when {
@@ -717,9 +739,11 @@ private fun LazyStaggeredGridScope.noteItems(
     actions: HomeActions
 ) {
     items(notes, key = { it.id }) { note ->
+        Box(Modifier.animateItem()) {
         val card: @Composable () -> Unit = {
             NoteCard(
                 note = note,
+                modifier = Modifier.sharedNote(note.id),
                 onClick = { actions.onNoteClick(note.id) },
                 onLongClick = { actions.onNoteLongClick(note.id) },
                 selectionMode = state.isSelectionMode,
@@ -739,6 +763,7 @@ private fun LazyStaggeredGridScope.noteItems(
                 onTogglePin = actions.onTogglePin,
                 content = card
             )
+        }
         }
     }
 }

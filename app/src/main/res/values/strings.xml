@@ -494,4 +494,6 @@
     <string name="task_mark_complete">Mark complete</string>
     <string name="task_mark_incomplete">Mark incomplete</string>
     <string name="msg_camera_unavailable">No camera app is available on this phone</string>
+    <string name="format_color">Note colour</string>
+    <string name="format_color_close">Back to formatting</string>
 </resources>

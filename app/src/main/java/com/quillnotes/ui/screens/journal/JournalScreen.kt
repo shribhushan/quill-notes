@@ -2,6 +2,14 @@
 
 package com.quillnotes.ui.screens.journal
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.quillnotes.ui.components.ChoiceButtons
+import com.quillnotes.ui.components.Choice
+import com.quillnotes.ui.components.sharedNote
+import com.quillnotes.ui.components.topBlurHeight
+import com.quillnotes.ui.components.edgeBlur
+import com.quillnotes.ui.components.CompactHeader
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -182,6 +190,8 @@ fun JournalContent(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
+    val listState = rememberLazyListState()
+    val compact by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val today = startOfDay(state.now)
@@ -201,7 +211,8 @@ fun JournalContent(
                 top = statusTop + 8.dp,
                 bottom = DockClearance + navBottom + 16.dp
             ),
-            modifier = Modifier.fillMaxSize()
+            state = listState,
+            modifier = Modifier.fillMaxSize().edgeBlur(top = topBlurHeight(statusTop, compact), bottom = DockClearance + navBottom)
         ) {
             item(key = "header") {
                 val count = state.entries.size
@@ -266,6 +277,7 @@ fun JournalContent(
                         JournalEntryCard(
                             entry = entry,
                             onClick = { actions.onEntryClick(entry.id) },
+                            cardModifier = Modifier.sharedNote(entry.id),
                             showRail = index != dayEntries.lastIndex
                         )
                     }
@@ -274,6 +286,7 @@ fun JournalContent(
         }
 
         StatusBarScrim()
+        CompactHeader(visible = compact, title = stringResource(R.string.journal_title))
 
         SnackbarHost(
             hostState = snackbarHostState,
@@ -418,10 +431,14 @@ private fun TodayPrompt(onClick: () -> Unit) {
 
 @Composable
 private fun JournalViewSwitch(view: JournalView, onChange: (JournalView) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        QuillChip(stringResource(R.string.journal_view_timeline), view == JournalView.TIMELINE, onClick = { onChange(JournalView.TIMELINE) })
-        QuillChip(stringResource(R.string.journal_view_calendar), view == JournalView.CALENDAR, onClick = { onChange(JournalView.CALENDAR) })
-    }
+    ChoiceButtons(
+        choices = listOf(
+            Choice(JournalView.TIMELINE, stringResource(R.string.journal_view_timeline)),
+            Choice(JournalView.CALENDAR, stringResource(R.string.journal_view_calendar))
+        ),
+        selected = view,
+        onSelect = onChange
+    )
 }
 
 /** Month grid, this month's mood trend, and the entries of the chosen day (or the whole month). */

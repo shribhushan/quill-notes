@@ -2,6 +2,11 @@
 
 package com.quillnotes.ui.components
 
+import kotlinx.coroutines.flow.drop
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -89,6 +94,13 @@ fun QuillSwipeBox(
     val threshold = SwipeToDismissBoxDefaults.positionalThreshold
     val dismissState = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
     val scope = rememberCoroutineScope()
+    // A tick at the point where letting go will act.
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(dismissState) {
+        snapshotFlow { dismissState.targetValue }.drop(1).collect { target ->
+            if (target != SwipeToDismissBoxValue.Settled) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+        }
+    }
     // One stable instance: SwipeToDismissBox calls it again whenever the lambda changes while swiped.
     val onDismiss = remember(dismissState) {
         { value: SwipeToDismissBoxValue ->

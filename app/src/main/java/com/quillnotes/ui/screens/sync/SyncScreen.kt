@@ -38,7 +38,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -318,10 +318,10 @@ private fun StatusHero(state: SyncUiState, actions: SyncActions, now: Long) {
                     modifier = Modifier.weight(1f).height(48.dp)
                 ) {
                     if (state.isSyncing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = scheme.background
+                        CircularWavyProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = scheme.background,
+                            trackColor = scheme.background.copy(alpha = 0.25f)
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(stringResource(R.string.sync_syncing))
@@ -379,7 +379,7 @@ private fun ProviderRow(
             }
             Spacer(Modifier.width(10.dp))
             when {
-                busy -> CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                busy -> CircularWavyProgressIndicator(modifier = Modifier.size(28.dp))
                 connected -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))

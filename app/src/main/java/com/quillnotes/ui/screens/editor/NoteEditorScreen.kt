@@ -2,6 +2,8 @@
 
 package com.quillnotes.ui.screens.editor
 
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.AnimationSpec
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -177,6 +179,7 @@ fun NoteEditorScreen(
     startVoice: Boolean = false,
     onBack: () -> Unit,
     onOpenNote: (Long) -> Unit = {},
+    modifier: Modifier = Modifier,
     viewModel: EditorViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -342,6 +345,7 @@ fun NoteEditorScreen(
             onScanCamera = { capture(forScan = true) },
             onUnlock = unlock
         ),
+        modifier = modifier,
         autoFocus = noteId == null || noteId <= 0,
         links = links,
         notebooks = notebooks,
@@ -365,8 +369,12 @@ fun EditorContent(
     val quill = QuillTheme.colors
     val scheme = MaterialTheme.colorScheme
     val tone = quill.toneFor(state.color)
-    val background by animateColorAsState(tone?.container ?: scheme.background, label = "editorBg")
-    val ink by animateColorAsState(tone?.content ?: scheme.onBackground, label = "editorInk")
+    // A coloured note opens in its colour; only a colour picked while it is open is animated.
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(state.uuid) { settled = state.uuid.isNotEmpty() }
+    val colorSpec: AnimationSpec<Color> = if (settled) spring(stiffness = Spring.StiffnessMediumLow) else snap()
+    val background by animateColorAsState(tone?.container ?: scheme.background, colorSpec, label = "editorBg")
+    val ink by animateColorAsState(tone?.content ?: scheme.onBackground, colorSpec, label = "editorInk")
     val accent = tone?.accent ?: scheme.primary
     val titleFocus = remember { FocusRequester() }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -375,7 +383,6 @@ fun EditorContent(
     var viewing by rememberSaveable { mutableStateOf<String?>(null) }
     var linkDialog by remember { mutableStateOf<LinkEdit?>(null) }
     val uriHandler = LocalUriHandler.current
-    val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
     LaunchedEffect(autoFocus, state.isLoading) {
         if (autoFocus && !state.isLoading && state.title.isEmpty()) titleFocus.requestFocus()
@@ -520,8 +527,7 @@ fun EditorContent(
                     }
                 }
 
-                Box(Modifier.fillMaxWidth().height(1.dp).background(ink.copy(alpha = 0.08f)))
-                FormatBar(
+                EditorToolbar(
                     actions = FormatActions(
                         onBold = { fieldState.edit(actions.onContentChange) { MarkdownEditing.toggleWrap(it, "**") } },
                         onItalic = { fieldState.edit(actions.onContentChange) { MarkdownEditing.toggleWrap(it, "_") } },
@@ -545,12 +551,10 @@ fun EditorContent(
                         onVoice = actions.onVoice,
                         onScan = { scanChoice = true }
                     ),
-                    ink = ink
+                    noteColor = tone?.accent,
+                    colors = { ColorRow(state = state, onColorChange = actions.onColorChange) },
+                    modifier = Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp)
                 )
-                // The colour dots take room the keyboard needs, so they hide while typing.
-                if (!imeVisible) {
-                    EditorBottomBar(state = state, ink = ink, onColorChange = actions.onColorChange)
-                }
             }
         }
     }
@@ -944,35 +948,33 @@ private fun TagEditor(tags: String, onTagsChange: (String) -> Unit, ink: Color) 
 }
 
 @Composable
-private fun EditorBottomBar(state: EditorState, ink: Color, onColorChange: (String?) -> Unit) {
+private fun ColorRow(state: EditorState, onColorChange: (String?) -> Unit) {
     val quill = QuillTheme.colors
-    Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(ink.copy(alpha = 0.08f)))
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    val ink = quill.dockSelectedContainer // the lightest tone on the toolbar, for rings and icons
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ColorOption(
+            fill = Color.Transparent,
+            ring = ink.copy(alpha = 0.3f),
+            selected = state.color == null,
+            label = stringResource(R.string.color_none),
+            ink = ink,
+            onClick = { onColorChange(null) },
+            icon = true
+        )
+        NoteColorKeys.forEach { key ->
+            val tone = quill.toneFor(key) ?: return@forEach
             ColorOption(
-                fill = Color.Transparent,
-                ring = ink.copy(alpha = 0.3f),
-                selected = state.color == null,
-                label = stringResource(R.string.color_none),
+                fill = tone.accent,
+                ring = tone.accent,
+                selected = state.color == key,
+                label = key.replaceFirstChar { it.uppercase() },
                 ink = ink,
-                onClick = { onColorChange(null) },
-                icon = true
+                onClick = { onColorChange(key) }
             )
-            NoteColorKeys.forEach { key ->
-                val tone = quill.toneFor(key) ?: return@forEach
-                ColorOption(
-                    fill = tone.accent,
-                    ring = tone.accent,
-                    selected = state.color == key,
-                    label = key.replaceFirstChar { it.uppercase() },
-                    ink = ink,
-                    onClick = { onColorChange(key) }
-                )
-            }
         }
     }
 }
@@ -994,7 +996,7 @@ private fun ColorOption(
     )
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(40.dp)
             .clip(CircleShape)
             .clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center

@@ -1,5 +1,8 @@
 package com.quillnotes.ui
 
+import com.quillnotes.ui.components.sharedNote
+import com.quillnotes.ui.components.NoteTransitionScreen
+import com.quillnotes.ui.components.NoteTransitionHost
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -248,7 +251,8 @@ private fun NavigationArea(
     onHomeSelectionChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier.background(MaterialTheme.colorScheme.background)) {
+    NoteTransitionHost(modifier.background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = Screen.Home.route,
@@ -266,6 +270,8 @@ private fun NavigationArea(
                 }
             },
             exitTransition = {
+                // The tapped card grows over the page, so the page itself only fades.
+                if (targetState.destination.route == Screen.Editor.route) return@NavHost fadeOut(tween(NAV_DURATION))
                 val from = tabIndex(initialState.destination.route)
                 val to = tabIndex(targetState.destination.route)
                 if (from >= 0 && to >= 0) {
@@ -277,6 +283,7 @@ private fun NavigationArea(
                 }
             },
             popEnterTransition = {
+                if (initialState.destination.route == Screen.Editor.route) return@NavHost fadeIn(tween(NAV_DURATION))
                 slideInHorizontally(tween(NAV_DURATION, easing = FastOutSlowInEasing)) { w -> -w / 10 } +
                     fadeIn(tween(NAV_DURATION))
             },
@@ -286,27 +293,27 @@ private fun NavigationArea(
             }
         ) {
             composable(Screen.Home.route) {
-                HomeScreen(
+                NoteTransitionScreen { HomeScreen(
                     onNoteClick = { id -> openEditor(id, "note", false) },
                     onNewNote = { openEditor(null, "note", false) },
                     onSettingsClick = { navController.navigate(Screen.Settings.route) },
                     onSelectionModeChange = onHomeSelectionChange,
                     onSearchClick = { navController.navigate(Screen.Search.route) }
-                )
+                ) }
             }
 
             composable(Screen.Journal.route) {
-                JournalScreen(
+                NoteTransitionScreen { JournalScreen(
                     onEntryClick = { id -> openEditor(id, "journal", false) },
                     onNewEntry = { openEditor(null, "journal", false) }
-                )
+                ) }
             }
 
             composable(Screen.Planner.route) {
-                PlannerScreen(
+                NoteTransitionScreen { PlannerScreen(
                     onTaskClick = { id -> openEditor(id, "task", false) },
                     onNewTask = { openEditor(null, "task", false) }
-                )
+                ) }
             }
 
             composable(
@@ -341,14 +348,15 @@ private fun NavigationArea(
                 val initialContent = remember {
                     if (noteId == -1L) pendingSharedText.value.also { pendingSharedText.value = null } else null
                 }
-                NoteEditorScreen(
+                NoteTransitionScreen { NoteEditorScreen(
                     noteId = if (noteId == -1L) null else noteId,
+                    modifier = Modifier.sharedNote(noteId.takeIf { it > 0 }, MaterialTheme.shapes.large),
                     noteType = noteType,
                     initialContent = initialContent,
                     startVoice = startVoice,
                     onBack = { navController.popBackStack() },
                     onOpenNote = { id -> navController.navigate(Screen.Editor.createRoute(id)) }
-                )
+                ) }
             }
 
             composable(Screen.Search.route) {
@@ -415,5 +423,6 @@ private fun NavigationArea(
                 }
             )
         }
+    }
     }
 }

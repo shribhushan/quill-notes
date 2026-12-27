@@ -2,6 +2,8 @@
 
 package com.quillnotes.ui.components
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -366,6 +368,8 @@ fun JournalEntryCard(
     entry: NoteEntity,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** For the card itself, without the timeline rail beside it. */
+    cardModifier: Modifier = Modifier,
     showRail: Boolean = true
 ) {
     val quill = QuillTheme.colors
@@ -404,6 +408,7 @@ fun JournalEntryCard(
             Modifier
                 .weight(1f)
                 .padding(bottom = 12.dp)
+                .then(cardModifier)
                 .pressScale(interaction)
                 .clip(shape)
                 .background(container)
@@ -464,6 +469,7 @@ fun QuillCheck(
     checkColor: Color = MaterialTheme.colorScheme.onPrimary
 ) {
     val scheme = MaterialTheme.colorScheme
+    val haptics = LocalHapticFeedback.current
     val fill by animateColorAsState(if (checked) accent else Color.Transparent, label = "checkFill")
     val ring by animateColorAsState(
         if (checked) accent else scheme.onSurfaceVariant.copy(alpha = 0.55f),
@@ -478,7 +484,10 @@ fun QuillCheck(
         modifier = modifier
             .size(44.dp)
             .clip(CircleShape)
-            .clickable(onClick = onCheckedChange),
+            .clickable {
+                haptics.performHapticFeedback(if (checked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+                onCheckedChange()
+            },
         contentAlignment = Alignment.Center
     ) {
         Box(

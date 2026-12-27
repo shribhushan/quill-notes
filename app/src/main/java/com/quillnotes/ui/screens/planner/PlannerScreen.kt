@@ -2,6 +2,14 @@
 
 package com.quillnotes.ui.screens.planner
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.quillnotes.ui.components.ChoiceButtons
+import com.quillnotes.ui.components.Choice
+import com.quillnotes.ui.components.sharedNote
+import com.quillnotes.ui.components.topBlurHeight
+import com.quillnotes.ui.components.edgeBlur
+import com.quillnotes.ui.components.CompactHeader
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -216,6 +224,8 @@ fun PlannerContent(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
+    val listState = rememberLazyListState()
+    val compact by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val scheme = MaterialTheme.colorScheme
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -229,7 +239,8 @@ fun PlannerContent(
                 top = statusTop + 8.dp,
                 bottom = DockClearance + navBottom + 16.dp
             ),
-            modifier = Modifier.fillMaxSize()
+            state = listState,
+            modifier = Modifier.fillMaxSize().edgeBlur(top = topBlurHeight(statusTop, compact), bottom = DockClearance + navBottom)
         ) {
             item(key = "header") {
                 ScreenHeader(
@@ -304,6 +315,7 @@ fun PlannerContent(
         }
 
         StatusBarScrim()
+        CompactHeader(visible = compact, title = stringResource(R.string.planner_title))
 
         SnackbarHost(
             hostState = snackbarHostState,
@@ -358,6 +370,7 @@ private fun LazyListScope.taskItems(tasks: List<NoteEntity>, state: PlannerUiSta
                     task = task,
                     onToggle = { actions.onToggle(task) },
                     onClick = { actions.onTaskClick(task.id) },
+                    modifier = Modifier.sharedNote(task.id),
                     now = state.now
                 )
             }
@@ -550,10 +563,14 @@ private fun AllDoneBanner() {
 
 @Composable
 private fun ViewSwitch(view: PlannerView, onChange: (PlannerView) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        QuillChip(stringResource(R.string.planner_view_list), view == PlannerView.LIST, onClick = { onChange(PlannerView.LIST) })
-        QuillChip(stringResource(R.string.planner_view_week), view == PlannerView.WEEK, onClick = { onChange(PlannerView.WEEK) })
-    }
+    ChoiceButtons(
+        choices = listOf(
+            Choice(PlannerView.LIST, stringResource(R.string.planner_view_list)),
+            Choice(PlannerView.WEEK, stringResource(R.string.planner_view_week))
+        ),
+        selected = view,
+        onSelect = onChange
+    )
 }
 
 /** Week strip, the chosen day's tasks, and a quick-add that files tasks on that day. */

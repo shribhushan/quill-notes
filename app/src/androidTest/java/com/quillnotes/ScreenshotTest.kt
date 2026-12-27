@@ -1,5 +1,16 @@
 package com.quillnotes
 
+import com.quillnotes.ui.components.sharedNote
+import com.quillnotes.ui.components.NoteTransitionScreen
+import com.quillnotes.ui.components.NoteTransitionHost
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.background
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -327,6 +338,13 @@ class ScreenshotTest {
             Shot("27_home_notebooks_checklist", ThemeKeys.PAPER) {
                 WithDock(Screen.Home.route) { HomeContent(home, HomeActions()) }
             },
+            Shot("40_home_scrolled", ThemeKeys.PAPER) {
+                WithDock(Screen.Home.route) { HomeContent(home, HomeActions(), gridState = rememberLazyStaggeredGridState(4)) }
+            },
+            Shot("41_home_scrolled_midnight", ThemeKeys.MIDNIGHT) {
+                WithDock(Screen.Home.route) { HomeContent(home, HomeActions(), gridState = rememberLazyStaggeredGridState(4)) }
+            },
+            Shot("42_editor_markdown_midnight", ThemeKeys.MIDNIGHT) { EditorContent(markdown, EditorActions(), now = now) },
             Shot("30_home_hi", ThemeKeys.PAPER, "hi") { WithDock(Screen.Home.route) { HomeContent(home, HomeActions()) } },
             Shot("31_planner_mr", ThemeKeys.PAPER, "mr") { WithDock(Screen.Planner.route) { PlannerContent(planner, PlannerActions()) } },
             Shot("32_journal_calendar_hi", ThemeKeys.PAPER, "hi") {
@@ -338,5 +356,40 @@ class ScreenshotTest {
             Shot("36_trash_hi", ThemeKeys.PAPER, "hi") { TrashContent(data.trash, TrashActions(), now = now) },
             Shot("37_search_results_mr", ThemeKeys.PAPER, "mr") { SearchContent(search, SearchActions()) }
         )
+    }
+
+    /** Freezes the clock part-way through opening and closing a note, to see its card grow into the editor. */
+    @Test
+    fun captureCardTransition() {
+        val note = data.notes.first()
+        val home = HomeUiState(notes = data.notes, totalCount = data.notes.size, now = data.now)
+        val editor = EditorState(id = note.id, uuid = "x", title = note.title, content = note.content, color = note.color, tags = note.tags, savedAt = data.now)
+        var open by mutableStateOf(false)
+        compose.setContent {
+            QuillTheme(themeKey = ThemeKeys.PAPER) {
+                NoteTransitionHost(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    AnimatedContent(open, transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(320)) }, label = "nav") { editing ->
+                        NoteTransitionScreen {
+                            if (editing) EditorContent(editor, EditorActions(), Modifier.sharedNote(note.id), now = data.now)
+                            else HomeContent(home, HomeActions())
+                        }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "screenshots").apply { mkdirs() }
+        fun frames(name: String) = repeat(3) { i ->
+            compose.mainClock.advanceTimeBy(96)
+            File(dir, "50_${name}_${i + 1}.png").outputStream().use {
+                compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+        compose.runOnUiThread { open = true }
+        frames("open")
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.runOnUiThread { open = false }
+        frames("close")
     }
 }
