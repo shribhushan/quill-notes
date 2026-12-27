@@ -49,7 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.quillnotes.data.local.entity.NoteEntity
 import com.quillnotes.ui.components.CircleIconButton
 import com.quillnotes.ui.components.DockClearance
@@ -261,7 +261,7 @@ fun JournalContent(
                     QuillSwipeBox(
                         toStartAction = trashSwipeAction(),
                         onSwipeToStart = { actions.onDelete(entry.id) },
-                        modifier = Modifier.animateItemPlacement()
+                        modifier = Modifier.animateItem()
                     ) {
                         JournalEntryCard(
                             entry = entry,
@@ -461,7 +461,7 @@ private fun LazyListScope.calendarSection(state: JournalUiState, actions: Journa
             QuillSwipeBox(
                 toStartAction = trashSwipeAction(),
                 onSwipeToStart = { actions.onDelete(entry.id) },
-                modifier = Modifier.animateItemPlacement()
+                modifier = Modifier.animateItem()
             ) {
                 JournalEntryCard(entry = entry, onClick = { actions.onEntryClick(entry.id) }, showRail = index != shown.lastIndex)
             }

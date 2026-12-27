@@ -69,7 +69,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.quillnotes.data.local.entity.NoteEntity
 import com.quillnotes.ui.components.rememberNotificationPermissionRequest
 import com.quillnotes.ui.components.CircleIconButton
@@ -342,7 +342,7 @@ private fun LazyListScope.taskItems(tasks: List<NoteEntity>, state: PlannerUiSta
     items(tasks, key = { it.id }) { task ->
         val quill = QuillTheme.colors
         val scheme = MaterialTheme.colorScheme
-        Box(Modifier.animateItemPlacement().padding(bottom = 8.dp)) {
+        Box(Modifier.animateItem().padding(bottom = 8.dp)) {
             QuillSwipeBox(
                 toEndAction = SwipeAction(
                     icon = Icons.Rounded.CheckCircle,

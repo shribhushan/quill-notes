@@ -10,11 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DismissDirection
-import androidx.compose.material3.DismissValue
-import androidx.compose.material3.SwipeToDismiss
-import androidx.compose.material3.rememberDismissState
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 /** One side of a swipe gesture: what it does and how it looks. */
 data class SwipeAction(
@@ -40,17 +42,17 @@ data class SwipeAction(
 /** Background revealed behind a swiped card; shows the action for the active direction. */
 @Composable
 fun SwipeActionBackground(
-    direction: DismissDirection?,
+    direction: SwipeToDismissBoxValue,
     startToEnd: SwipeAction?,
     endToStart: SwipeAction?,
     modifier: Modifier = Modifier
 ) {
     val action = when (direction) {
-        DismissDirection.StartToEnd -> startToEnd
-        DismissDirection.EndToStart -> endToStart
-        null -> null
+        SwipeToDismissBoxValue.StartToEnd -> startToEnd
+        SwipeToDismissBoxValue.EndToStart -> endToStart
+        SwipeToDismissBoxValue.Settled -> null
     } ?: return
-    val fromStart = direction == DismissDirection.StartToEnd
+    val fromStart = direction == SwipeToDismissBoxValue.StartToEnd
     Row(
         modifier = modifier
             .fillMaxSize()
@@ -82,39 +84,38 @@ fun QuillSwipeBox(
 ) {
     val currentToEnd by rememberUpdatedState(onSwipeToEnd)
     val currentToStart by rememberUpdatedState(onSwipeToStart)
-    val dismissState = rememberDismissState(
-        confirmValueChange = { value ->
+    // Deliberately not rememberSaveable: lazy lists keep saved state per key, so a trashed row brought back
+    // by Undo would return already swiped away and trash itself again.
+    val threshold = SwipeToDismissBoxDefaults.positionalThreshold
+    val dismissState = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
+    val scope = rememberCoroutineScope()
+    // One stable instance: SwipeToDismissBox calls it again whenever the lambda changes while swiped.
+    val onDismiss = remember(dismissState) {
+        { value: SwipeToDismissBoxValue ->
             when (value) {
-                DismissValue.DismissedToStart -> {
-                    currentToStart?.invoke()
-                    currentToStart != null
-                }
-                DismissValue.DismissedToEnd -> {
+                SwipeToDismissBoxValue.EndToStart -> currentToStart?.invoke()
+                SwipeToDismissBoxValue.StartToEnd -> {
                     currentToEnd?.invoke()
-                    false
+                    scope.launch { dismissState.reset() }
                 }
-                else -> false
+                SwipeToDismissBoxValue.Settled -> Unit
             }
+            Unit
         }
-    )
-    LaunchedEffect(dismissState.currentValue) {
-        if (dismissState.currentValue == DismissValue.DismissedToEnd) dismissState.reset()
     }
-    val directions = buildSet {
-        if (onSwipeToEnd != null) add(DismissDirection.StartToEnd)
-        if (onSwipeToStart != null) add(DismissDirection.EndToStart)
-    }
-    SwipeToDismiss(
+    SwipeToDismissBox(
         state = dismissState,
         modifier = modifier,
-        directions = directions,
-        background = {
+        enableDismissFromStartToEnd = onSwipeToEnd != null,
+        enableDismissFromEndToStart = onSwipeToStart != null,
+        onDismiss = onDismiss,
+        backgroundContent = {
             SwipeActionBackground(
                 direction = dismissState.dismissDirection,
                 startToEnd = toEndAction,
                 endToStart = toStartAction
             )
         },
-        dismissContent = { content() }
+        content = { content() }
     )
 }

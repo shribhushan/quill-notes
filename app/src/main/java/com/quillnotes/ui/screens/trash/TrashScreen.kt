@@ -48,7 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.quillnotes.data.local.entity.NoteEntity
 import com.quillnotes.data.local.entity.NoteType
 import com.quillnotes.ui.components.CircleIconButton
@@ -156,7 +156,7 @@ fun TrashContent(
                     now = now,
                     onRestore = { actions.onRestore(note.id) },
                     onDeleteForever = { actions.onDeleteForever(note.id) },
-                    modifier = Modifier.animateItemPlacement().padding(bottom = 10.dp)
+                    modifier = Modifier.animateItem().padding(bottom = 10.dp)
                 )
             }
         }
