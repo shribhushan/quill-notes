@@ -79,13 +79,31 @@ def parse_ui(xml_text):
     return nodes
 
 
+def dismiss_foreign_anr(nodes):
+    """Slow CI emulators show "Pixel Launcher isn't responding" over the app; tap Wait and carry on.
+    A dialog about Quill itself is left alone so the steps fail, and the log check reports the ANR."""
+    titles = [n["text"] for n in nodes if re.search(r"isn.t responding", n["text"])]
+    if not titles or any("Quill" in t for t in titles):
+        return False
+    wait = [n for n in nodes if n["text"] == "Wait"]
+    if not wait:
+        return False
+    say(f"    (dismissed system dialog: {titles[0]})")
+    tap(wait[0]["cx"], wait[0]["cy"])
+    time.sleep(1.5)
+    return True
+
+
 def dump_ui(retries=5):
     for _ in range(retries):
         adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
         xml_text = adb("exec-out", "cat", "/sdcard/ui.xml")
         if xml_text.lstrip().startswith("<?xml"):
             try:
-                return xml_text, parse_ui(xml_text)
+                nodes = parse_ui(xml_text)
+                if dismiss_foreign_anr(nodes):
+                    continue
+                return xml_text, nodes
             except ET.ParseError:
                 pass
         time.sleep(1.0)
@@ -107,7 +125,7 @@ def wait_for(pattern, timeout=25, field="any", save_as=None):
     end = time.time() + timeout
     last_xml = ""
     while time.time() < end:
-        xml_text, nodes = dump_ui(retries=2)
+        xml_text, nodes = dump_ui(retries=4)
         last_xml = xml_text or last_xml
         found = match(nodes, pattern, field)
         if found:
