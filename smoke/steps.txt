@@ -1,0 +1,27 @@
+device: sdk_gphone64_x86_64 / API 36
+app version: 2.5.0
+--> first-run onboarding
+    ok: first-run onboarding
+--> empty home screen
+    ok: empty home screen
+--> create a note with a list
+    list continuation after Enter: yes (2 bullet markers in '• Buy milk\n• Eggs')
+    ok: create a note with a list
+--> save and return home
+    ok: save and return home
+--> planner: add a task
+    ok: planner: add a task
+--> journal tab
+    ok: journal tab
+--> global search
+    ok: global search
+--> settings
+    ok: settings
+--> switch to Hindi
+    set-app-locales hi: 
+    ok: switch to Hindi
+--> switch to Marathi
+    set-app-locales mr: 
+    set-app-locales en: 
+    ok: switch to Marathi
+RESULT: PASS
