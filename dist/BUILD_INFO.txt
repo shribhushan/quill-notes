@@ -1,0 +1,9 @@
+Quill Notes — APK
+Built from commit: 809188c097dc69ef75336533f246d16c59a66f14
+Workflow run:      52259963912
+Built at (UTC):    2026-12-28T08:55:24Z
+SHA-256:           c14c790bc346f7cf776c9dded3932ed7aa94789ca7ef8b36aeb9e70bd0eb9542
+Size:              68M
+
+quill-notes-sideload.apk - debug-signed but minified/shrunk; install this one.
+The unminified debug build is a workflow artifact (too large for a git branch).
