@@ -221,7 +221,7 @@ fun SettingsScreen(
             onJournalReminderTime = viewModel::setJournalReminderTime,
             onOpenSync = onSyncClick,
             onOpenTrash = onTrashClick,
-            onExportMarkdown = { markdownPicker.launch("quill-notes-$stamp.zip") },
+            onExportMarkdown = { markdownPicker.launch("shabd-notes-$stamp.zip") },
             onCreateBackup = { passphraseFor = PassphraseFor.NEW_BACKUP },
             onRestoreBackup = { restorePicker.launch(arrayOf("*/*")) },
             onDismissResult = viewModel::clearResult,
@@ -250,7 +250,7 @@ fun SettingsScreen(
             onSubmit = { passphrase ->
                 pendingPassphrase = passphrase
                 passphraseFor = PassphraseFor.NONE
-                backupPicker.launch("quill-backup-$stamp.qbackup")
+                backupPicker.launch("shabd-backup-$stamp.qbackup")
             },
             onDismiss = { passphraseFor = PassphraseFor.NONE }
         )

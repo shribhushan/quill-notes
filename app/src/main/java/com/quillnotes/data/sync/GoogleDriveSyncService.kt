@@ -47,7 +47,7 @@ class GoogleDriveSyncService @Inject constructor(
 
     companion object {
         private const val TAG = "GoogleDriveSync"
-        private const val APP_NAME = "QuillNotes"
+        private const val APP_NAME = "Shabd"
         private const val MIME_TYPE = "application/octet-stream"
     }
 

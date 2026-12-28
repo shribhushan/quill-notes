@@ -1,7 +1,7 @@
-# Quill Notes — Google Play Store Publishing Guide
+# Shabd — Google Play Store Publishing Guide
 
 Complete step-by-step instructions for building, signing, and publishing
-Quill Notes to the Google Play Store.
+Shabd to the Google Play Store.
 
 ---
 
@@ -44,7 +44,7 @@ Copy the **SHA1** value (e.g., `AA:BB:CC:...`) and paste it into the Google Clou
 
 8. Add OAuth consent screen:
    - User Type: **External**
-   - App name: Quill Notes
+   - App name: Shabd
    - Add scope: `https://www.googleapis.com/auth/drive.appdata`
    - Add your email as a test user during development.
 
@@ -109,6 +109,10 @@ or export the same values as `QUILL_KEYSTORE_FILE`, `QUILL_KEYSTORE_PASSWORD`, `
 ```
 Output: `app/build/outputs/bundle/release/app-release.aab`
 
+**Without Android Studio:** save the keystore and passwords as GitHub repository secrets
+(`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`), then run
+**Actions → Build APK → Run workflow** on `develop`. The signed `.aab` is attached to the run as `shabd-play-store`.
+
 ### 3.4 Build a Release APK (for sideloading / testing)
 ```bash
 ./gradlew assembleRelease
@@ -121,7 +125,7 @@ Output: `app/build/outputs/apk/release/app-release.apk`
 
 ### 4.1 Create the App
 1. Open **play.google.com/console** → **All apps → Create app**.
-2. App name: `Quill Notes`
+2. App name: `Shabd`
 3. Default language: `English (United States)`
 4. App or game: **App**
 5. Free or paid: **Free** (or Paid)
@@ -132,7 +136,7 @@ Navigate to **Store presence → Main store listing** and fill in:
 
 | Field | Value |
 |---|---|
-| App name | Quill Notes |
+| App name | Shabd |
 | Short description (≤80 chars) | `store/listing/en-US/short_description.txt` |
 | Full description (≤4000 chars) | `store/listing/en-US/full_description.txt` |
 | App icon | 512×512 PNG, ≤1024 KB |
@@ -167,7 +171,7 @@ You must host a privacy policy at a public URL. It must cover:
 
 **Content Rating:**
 - Go to **Policy → App content → Content rating**.
-- Fill out the IARC questionnaire — Quill Notes qualifies for **Everyone**.
+- Fill out the IARC questionnaire — Shabd qualifies for **Everyone**.
 
 **Target audience:**
 - Policy → App content → Target audience and content
@@ -203,6 +207,8 @@ You must host a privacy policy at a public URL. It must cover:
 3. Install via the opt-in link — test all flows
 
 ### 5.2 Closed Testing (Alpha/Beta)
+- **Personal developer accounts created after 13 November 2023** must run a closed test with at least 12 testers
+  opted in for 14 days in a row before they can apply for production
 - Broader group, 1–2 day review
 - Useful for catching device-specific bugs
 
@@ -227,11 +233,11 @@ You must host a privacy policy at a public URL. It must cover:
 
 ## Part 7 — Play Store Policy Compliance Notes
 
-Quill Notes is designed to comply with all current Play Store policies:
+Shabd is designed to comply with all current Play Store policies:
 
 | Policy | Compliance |
 |---|---|
-| Target API level (API 35) | ✅ Required from Aug 2024 |
+| Target API level | ✅ Targets API 36, required for new apps and updates since 31 August 2026 |
 | No cleartext HTTP traffic | ✅ network_security_config.xml enforces HTTPS |
 | Data Safety form completed | ✅ No user data collected server-side |
 | Permissions justified | ✅ INTERNET (backup), BIOMETRIC (lock), POST_NOTIFICATIONS and SCHEDULE_EXACT_ALARM (task reminders at the time the user picks; falls back to inexact alarms if declined), RECEIVE_BOOT_COMPLETED (re-arm reminders). Complete the Play Console permission declaration for exact alarms |

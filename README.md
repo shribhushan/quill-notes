@@ -1,13 +1,13 @@
-# Quill Notes 🪶
+# Shabd 🪶
 
 A calm, privacy-first Android notebook: notes, journal and planner in one place, encrypted on the phone and
 backed up to your own Google Drive only when you ask. Available in English, हिन्दी and मराठी.
 
-**Version 2.4.1** · Android 12+ (API 31) · Kotlin + Jetpack Compose · no ads, no analytics, no account
+**Version 2.5.0** · Android 12+ (API 31) · Kotlin + Jetpack Compose · no ads, no analytics, no account
 
 ## Design
 
-Quill has an editorial look: a warm paper palette, **Instrument Serif** display type over the platform sans,
+Shabd has an editorial look: a warm paper palette, **Instrument Serif** display type over the platform sans,
 generous spacing and a floating ink dock.
 
 - **Themes:** Paper (light), Midnight (dark), Aurora (violet), Wallpaper (Material You) or follow the system.
@@ -53,7 +53,7 @@ generous spacing and a floating ink dock.
                                        └─ the data key is wrapped with a key derived from your
                                           recovery passphrase (PBKDF2-HMAC-SHA256) and stored beside
                                           the backup, so a new phone can unwrap it. Google sees only
-                                          ciphertext; Quill cannot recover a forgotten passphrase.
+                                          ciphertext; Shabd cannot recover a forgotten passphrase.
 ```
 
 Dates, due times, colours and flags (pinned, completed, priority) are **not** encrypted: the app needs them

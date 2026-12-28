@@ -1,4 +1,7 @@
-# Quill Notes — v2 Roadmap
+# Shabd — v2 Roadmap
+
+> The app was called **Quill Notes** until v2.5.0. The package name `com.quillnotes`, the database and the
+> backup file formats keep the old name on purpose: changing them would break updates and existing backups.
 
 Status as of **v2.3.0** (November 2026): all three phases are implemented. This document keeps the
 assessment of v1.3 and the plan, and records the outcome of every item, what has and has not been verified,

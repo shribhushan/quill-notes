@@ -99,7 +99,7 @@ object BackupFile {
      * Decrypts [input], calling [onNote] for each note and then [onAttachment] for each image
      * (notes come first so a reader can create rows before their files arrive).
      * @throws BadPassphraseException wrong passphrase
-     * @throws InvalidBackupException not a Quill backup, damaged, or from a newer version
+     * @throws InvalidBackupException not a Shabd backup, damaged, or from a newer version
      */
     fun read(
         input: InputStream,
@@ -109,15 +109,15 @@ object BackupFile {
     ): Manifest {
         val data = DataInputStream(input)
         val magic = ByteArray(MAGIC.size)
-        try { data.readFully(magic) } catch (e: IOException) { throw InvalidBackupException("This file is not a Quill backup.", e) }
-        if (!magic.contentEquals(MAGIC)) throw InvalidBackupException("This file is not a Quill backup.")
+        try { data.readFully(magic) } catch (e: IOException) { throw InvalidBackupException("This file is not a Shabd backup.", e) }
+        if (!magic.contentEquals(MAGIC)) throw InvalidBackupException("This file is not a Shabd backup.")
         val headerLength = try { data.readInt() } catch (e: IOException) { throw InvalidBackupException("This backup is damaged.", e) }
         if (headerLength !in 1..4096) throw InvalidBackupException("This backup is damaged.")
         val headerBytes = ByteArray(headerLength)
         try { data.readFully(headerBytes) } catch (e: IOException) { throw InvalidBackupException("This backup is damaged.", e) }
         val header = runCatching { json.decodeFromString(Header.serializer(), String(headerBytes)) }.getOrNull()
             ?: throw InvalidBackupException("This backup is damaged.")
-        if (header.version != 1) throw InvalidBackupException("This backup was made by a newer version of Quill.")
+        if (header.version != 1) throw InvalidBackupException("This backup was made by a newer version of Shabd.")
         if (header.iterations !in 1..10_000_000) throw InvalidBackupException("This backup is damaged.")
 
         val key = try {

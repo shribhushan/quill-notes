@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Quill Notes</string>
+    <string name="app_name">शब्द</string>
     <string name="app_description">सादे, एन्क्रिप्टेड नोट्स, जर्नल और प्लानर</string>
     <string name="nav_notes">नोट्स</string>
     <string name="nav_journal">जर्नल</string>
@@ -26,7 +26,7 @@
     <string name="sync_now">अभी सिंक करें</string>
     <string name="sync_disconnect">डिस्कनेक्ट करें</string>
     <string name="sync_encryption_notice">नोट्स अपलोड से पहले एन्क्रिप्ट किए जाते हैं। आपका क्लाउड प्रदाता उनकी सामग्री नहीं पढ़ सकता।</string>
-    <string name="biometric_prompt_title">Quill Notes अनलॉक करें</string>
+    <string name="biometric_prompt_title">Shabd अनलॉक करें</string>
     <string name="biometric_prompt_subtitle">अपने बायोमेट्रिक क्रेडेंशियल का उपयोग करें</string>
     <string name="biometric_prompt_negative">पिन का उपयोग करें</string>
     <string name="error_save_failed">नोट सहेजा नहीं जा सका। कृपया फिर से प्रयास करें।</string>
@@ -286,13 +286,13 @@
     <string name="settings_data_yours_title">आपका डेटा आपका ही रहता है</string>
     <string name="settings_data_yours_subtitle">कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं। नोट्स डिवाइस से तभी बाहर जाते हैं जब आप सिंक या निर्यात करते हैं।</string>
     <string name="settings_crash_title">क्रैश रिपोर्ट भेजें</string>
-    <string name="settings_crash_subtitle">Quill पिछली बार अचानक बंद हो गया था। रिपोर्ट देखें और साझा करें।</string>
+    <string name="settings_crash_subtitle">Shabd पिछली बार अचानक बंद हो गया था। रिपोर्ट देखें और साझा करें।</string>
     <string name="passphrase">पासफ़्रेज़</string>
     <string name="passphrase_confirm">पासफ़्रेज़ की पुष्टि करें</string>
     <string name="passphrase_mismatch">पासफ़्रेज़ मेल नहीं खाते</string>
     <string name="passphrase_too_short">कम से कम %1$d अक्षर</string>
     <string name="backup_create_title">बैकअप का पासफ़्रेज़ चुनें</string>
-    <string name="backup_create_message">आपका बैकअप इसी पासफ़्रेज़ से एन्क्रिप्ट होता है। Quill इसे वापस नहीं पा सकता — अगर आप इसे भूल गए, तो बैकअप खोला नहीं जा सकेगा।</string>
+    <string name="backup_create_message">आपका बैकअप इसी पासफ़्रेज़ से एन्क्रिप्ट होता है। Shabd इसे वापस नहीं पा सकता — अगर आप इसे भूल गए, तो बैकअप खोला नहीं जा सकेगा।</string>
     <string name="backup_choose_location">सहेजने की जगह चुनें</string>
     <string name="backup_restore_title">बैकअप का पासफ़्रेज़ दर्ज करें</string>
     <string name="backup_restore_message">इस फ़ोन में जो नोट्स नहीं हैं वे जोड़ दिए जाएँगे; यहाँ जिसे आपने हाल में संपादित किया है, वह जस का तस रहेगा।</string>
@@ -301,15 +301,15 @@
     <string name="result_markdown_exported">%1$d नोट्स और %2$d फ़ोटो निर्यात किए गए।</string>
     <string name="result_backup_created">बैकअप बना: %1$d नोट्स और %2$d फ़ोटो।</string>
     <string name="result_restored">पुनर्स्थापित: %1$d जोड़े गए, %2$d अपडेट हुए, %3$d पहले से अद्यतन (%4$d फ़ोटो)।</string>
-    <string name="result_not_a_backup">वह फ़ाइल Quill बैकअप नहीं है, या क्षतिग्रस्त है।</string>
+    <string name="result_not_a_backup">वह फ़ाइल Shabd बैकअप नहीं है, या क्षतिग्रस्त है।</string>
     <string name="result_failed">कुछ गड़बड़ हो गई। कुछ भी नहीं बदला गया।</string>
     <string name="privacy_title">गोपनीयता</string>
-    <string name="privacy_body">Quill Notes आपके नोट्स आपके फ़ोन में ही रखता है, जो Android Keystore में रखी कुंजी से AES-256-GCM द्वारा एन्क्रिप्ट किए जाते हैं।\n\nजब तक आप न चाहें, कुछ भी कहीं नहीं भेजा जाता: क्लाउड सिंक नोट्स को आपके अपने Google Drive के छिपे हुए ऐप-डेटा क्षेत्र में अपलोड करता है, और उससे पहले उन्हें आपके फ़ोन पर ही उस पासफ़्रेज़ से एन्क्रिप्ट किया जाता है जो सिर्फ़ आप जानते हैं। हम उन्हें नहीं पढ़ सकते, और Google भी नहीं।\n\nकोई विज्ञापन नहीं, कोई एनालिटिक्स नहीं और कोई ट्रैकिंग नहीं। क्रैश रिपोर्ट अपने-आप कभी नहीं भेजी जाती; अगर ऐप क्रैश हो जाए, तो आप एक छोटी तकनीकी रिपोर्ट साझा करना चुन सकते हैं, जिसमें नोट्स की कोई सामग्री नहीं होती।\n\nआपकी जोड़ी हुई फ़ोटो आपके फ़ोन पर एन्क्रिप्ट करके रखी जाती हैं। वॉइस इनपुट आपके फ़ोन की स्पीच रिकग्निशन सेवा का उपयोग करता है, जो अपनी सेटिंग और गोपनीयता नीति के अनुसार ऑडियो को प्रोसेस कर सकती है; Quill स्वयं ऑडियो कभी प्राप्त या संग्रहीत नहीं करता। टेक्स्ट स्कैनिंग पूरी तरह आपके फ़ोन पर चलती है।\n\nआप किसी भी समय सब कुछ Markdown के रूप में निर्यात कर सकते हैं और ऐप अनइंस्टॉल करके सारा डेटा मिटा सकते हैं।</string>
-    <string name="crash_prompt_title">Quill अचानक बंद हो गया</string>
+    <string name="privacy_body">Shabd आपके नोट्स आपके फ़ोन में ही रखता है, जो Android Keystore में रखी कुंजी से AES-256-GCM द्वारा एन्क्रिप्ट किए जाते हैं।\n\nजब तक आप न चाहें, कुछ भी कहीं नहीं भेजा जाता: क्लाउड सिंक नोट्स को आपके अपने Google Drive के छिपे हुए ऐप-डेटा क्षेत्र में अपलोड करता है, और उससे पहले उन्हें आपके फ़ोन पर ही उस पासफ़्रेज़ से एन्क्रिप्ट किया जाता है जो सिर्फ़ आप जानते हैं। हम उन्हें नहीं पढ़ सकते, और Google भी नहीं।\n\nकोई विज्ञापन नहीं, कोई एनालिटिक्स नहीं और कोई ट्रैकिंग नहीं। क्रैश रिपोर्ट अपने-आप कभी नहीं भेजी जाती; अगर ऐप क्रैश हो जाए, तो आप एक छोटी तकनीकी रिपोर्ट साझा करना चुन सकते हैं, जिसमें नोट्स की कोई सामग्री नहीं होती।\n\nआपकी जोड़ी हुई फ़ोटो आपके फ़ोन पर एन्क्रिप्ट करके रखी जाती हैं। वॉइस इनपुट आपके फ़ोन की स्पीच रिकग्निशन सेवा का उपयोग करता है, जो अपनी सेटिंग और गोपनीयता नीति के अनुसार ऑडियो को प्रोसेस कर सकती है; Shabd स्वयं ऑडियो कभी प्राप्त या संग्रहीत नहीं करता। टेक्स्ट स्कैनिंग पूरी तरह आपके फ़ोन पर चलती है।\n\nआप किसी भी समय सब कुछ Markdown के रूप में निर्यात कर सकते हैं और ऐप अनइंस्टॉल करके सारा डेटा मिटा सकते हैं।</string>
+    <string name="crash_prompt_title">Shabd अचानक बंद हो गया</string>
     <string name="crash_prompt_message">क्या आप इसे ठीक करने में मदद के लिए एक छोटी तकनीकी रिपोर्ट साझा करना चाहेंगे? इसमें कोई नोट या निजी सामग्री नहीं होती, और जब तक आप भेजने की जगह न चुनें, कुछ नहीं भेजा जाता।</string>
     <string name="crash_prompt_share">रिपोर्ट साझा करें</string>
     <string name="crash_prompt_dismiss">अभी नहीं</string>
-    <string name="crash_report_subject">Quill Notes क्रैश रिपोर्ट</string>
+    <string name="crash_report_subject">Shabd क्रैश रिपोर्ट</string>
     <string name="onboarding_1_title">आप जो भी लिखें, एक ही जगह</string>
     <string name="onboarding_1_body">नोट्स, चेकलिस्ट, फ़ोटो, रोज़ की जर्नल और प्लानर — रिमाइंडर, नोटबुक और तेज़ खोज के साथ।</string>
     <string name="onboarding_2_title">डिज़ाइन से ही निजी</string>
@@ -319,13 +319,13 @@
     <string name="onboarding_skip">छोड़ें</string>
     <string name="onboarding_next">आगे</string>
     <string name="onboarding_start">शुरू करें</string>
-    <string name="widget_quick_label">Quill क्विक कैप्चर</string>
-    <string name="widget_quick_title">Quill</string>
+    <string name="widget_quick_label">Shabd क्विक कैप्चर</string>
+    <string name="widget_quick_title">शब्द</string>
     <string name="widget_quick_description">एक टैप में नोट, कार्य या वॉइस नोट शुरू करें</string>
     <string name="widget_new_note">नोट</string>
     <string name="widget_new_task">कार्य</string>
     <string name="widget_voice">आवाज़</string>
-    <string name="widget_today_label">Quill आज</string>
+    <string name="widget_today_label">Shabd आज</string>
     <string name="widget_today_title">आज</string>
     <string name="widget_today_description">आज नियत कार्य, होम स्क्रीन से ही टिक करें</string>
     <string name="widget_today_empty">आज कुछ नियत नहीं</string>
@@ -386,7 +386,7 @@
     <string name="sync_provider_onedrive_desc">एन्क्रिप्टेड नोट्स को अपने OneDrive में सिंक करें</string>
     <string name="sync_passphrase_setup_title">रिकवरी पासफ़्रेज़ चुनें</string>
     <string name="sync_passphrase_unlock_title">अपना रिकवरी पासफ़्रेज़ दर्ज करें</string>
-    <string name="sync_passphrase_setup_message">आपके नोट्स इस फ़ोन से बाहर जाने से पहले एन्क्रिप्ट किए जाते हैं। नए फ़ोन पर उन्हें पुनर्स्थापित करने के लिए आपको यह पासफ़्रेज़ चाहिए होगा। Quill इसे रीसेट नहीं कर सकता — अगर आप इसे भूल गए, तो बैकअप खोला नहीं जा सकेगा।</string>
+    <string name="sync_passphrase_setup_message">आपके नोट्स इस फ़ोन से बाहर जाने से पहले एन्क्रिप्ट किए जाते हैं। नए फ़ोन पर उन्हें पुनर्स्थापित करने के लिए आपको यह पासफ़्रेज़ चाहिए होगा। Shabd इसे रीसेट नहीं कर सकता — अगर आप इसे भूल गए, तो बैकअप खोला नहीं जा सकेगा।</string>
     <string name="sync_passphrase_unlock_message">इस खाते में पहले से एक बैकअप है। इस फ़ोन पर अपने नोट्स पुनर्स्थापित करने के लिए वह पासफ़्रेज़ दर्ज करें जो आपने इसे बनाते समय चुना था।</string>
     <string name="sync_passphrase_create">बैकअप बनाएँ</string>
     <string name="sync_passphrase_restore">पुनर्स्थापित करें</string>
@@ -404,7 +404,7 @@
     <string name="sync_err_key_upload">बैकअप कुंजी क्लाउड में सहेजी नहीं जा सकी। फिर प्रयास करें।</string>
     <string name="sync_err_no_backup">इस खाते में कोई बैकअप नहीं मिला।</string>
     <string name="sync_err_key_download">बैकअप कुंजी डाउनलोड नहीं हो सकी। फिर प्रयास करें।</string>
-    <string name="sync_err_key_unreadable">बैकअप कुंजी की फ़ाइल पढ़ी नहीं जा सकती। हो सकता है यह Quill के नए संस्करण से बनी हो।</string>
+    <string name="sync_err_key_unreadable">बैकअप कुंजी की फ़ाइल पढ़ी नहीं जा सकती। हो सकता है यह Shabd के नए संस्करण से बनी हो।</string>
     <string name="sync_err_wrong_passphrase">यह पासफ़्रेज़ इस बैकअप से मेल नहीं खाता।</string>
     <string name="sync_err_partial">कुछ समस्याओं के साथ सिंक हुआ: %1$d आइटम ट्रांसफ़र नहीं हो सके। उन्हें फिर से आज़माया जाएगा।</string>
     <string name="sync_err_undecryptable">%1$d क्लाउड फ़ाइलें इस फ़ोन की बैकअप कुंजी से डिक्रिप्ट नहीं हो सकीं।</string>
@@ -459,7 +459,7 @@
     <string name="journal_prompt_message">ताज़ा रहते उसे दर्ज करने के लिए एक मिनट निकालें।</string>
     <string name="journal_prompt_action">लिखें</string>
     <string name="applock_prompt_subtitle">अपने नोट्स तक पहुँचने के लिए अपने बायोमेट्रिक क्रेडेंशियल का उपयोग करें</string>
-    <string name="locked_title">Quill लॉक है</string>
+    <string name="locked_title">Shabd लॉक है</string>
     <string name="locked_message">आपके नोट्स एन्क्रिप्टेड हैं और आपका इंतज़ार कर रहे हैं।\nजहाँ छोड़ा था वहीं से शुरू करने के लिए अनलॉक करें।</string>
     <string name="theme_paper">पेपर</string>
     <string name="theme_midnight">मिडनाइट</string>
@@ -476,8 +476,8 @@
     <string name="format_color">नोट का रंग</string>
     <string name="format_color_close">फ़ॉर्मेटिंग पर वापस</string>
     <string name="sync_signin_cancelled">साइन-इन पूरा होने से पहले बंद हो गया। अगर Google ने “Access blocked” दिखाया, तो यह Google खाता ऐप की टेस्ट-यूज़र सूची में नहीं है।</string>
-    <string name="sync_signin_not_registered">Google, Quill की इस कॉपी को नहीं पहचानता (त्रुटि 10)। इसका पैकेज नाम और साइनिंग फ़िंगरप्रिंट Google Cloud में दर्ज होना चाहिए।</string>
-    <string name="sync_signin_drive_not_allowed">बैकअप रखने के लिए Quill को आपके Drive की अनुमति चाहिए। फिर से कनेक्ट करें और Google Drive वाला बॉक्स चुनें।</string>
+    <string name="sync_signin_not_registered">Google, Shabd की इस कॉपी को नहीं पहचानता (त्रुटि 10)। इसका पैकेज नाम और साइनिंग फ़िंगरप्रिंट Google Cloud में दर्ज होना चाहिए।</string>
+    <string name="sync_signin_drive_not_allowed">बैकअप रखने के लिए Shabd को आपके Drive की अनुमति चाहिए। फिर से कनेक्ट करें और Google Drive वाला बॉक्स चुनें।</string>
     <string name="sync_signin_failed_code">Google साइन-इन विफल रहा (त्रुटि %1$s)। कृपया फिर से प्रयास करें।</string>
     <string name="sync_err_api_disabled">Google Cloud में इस ऐप के लिए Google Drive API बंद है। उसे चालू करें, कुछ मिनट रुकें और फिर प्रयास करें।</string>
     <string name="sync_err_access_denied">Google अब इस साइन-इन को स्वीकार नहीं करता। डिस्कनेक्ट करें, फिर दोबारा कनेक्ट करें।</string>

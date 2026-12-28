@@ -81,9 +81,9 @@ def parse_ui(xml_text):
 
 def dismiss_foreign_anr(nodes):
     """Slow CI emulators show "Pixel Launcher isn't responding" over the app; tap Wait and carry on.
-    A dialog about Quill itself is left alone so the steps fail, and the log check reports the ANR."""
+    A dialog about Shabd itself is left alone so the steps fail, and the log check reports the ANR."""
     titles = [n["text"] for n in nodes if re.search(r"isn.t responding", n["text"])]
-    if not titles or any("Quill" in t for t in titles):
+    if not titles or any("Shabd" in t or "शब्द" in t for t in titles):
         return False
     wait = [n for n in nodes if n["text"] == "Wait"]
     if not wait:

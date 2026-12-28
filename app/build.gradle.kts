@@ -20,8 +20,8 @@ fun signingValue(propertyKey: String, envKey: String): String? =
 
 android {
     namespace = "com.quillnotes"
-    // Compose 1.13 needs API 37.1 to compile against. targetSdk is separate and unchanged: raising it
-    // changes how the system treats the app at runtime.
+    // Compose 1.13 needs API 37.1 to compile against. targetSdk is separate: raising it changes how the
+    // system treats the app at runtime.
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
@@ -29,9 +29,9 @@ android {
     defaultConfig {
         applicationId = "com.quillnotes"
         minSdk = 31 // Android 12 — supports last 3 major versions (12, 13, 14/15)
-        targetSdk = 35
-        versionCode = 6
-        versionName = "2.4.1"
+        targetSdk = 36 // Google Play requires API 36 for new apps and updates since 31 August 2026
+        versionCode = 7
+        versionName = "2.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

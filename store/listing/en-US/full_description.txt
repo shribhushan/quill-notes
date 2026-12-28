@@ -1,4 +1,4 @@
-Quill Notes keeps everything you write in one calm place: notes, a daily journal and a task planner. It keeps it private, too. Every note is encrypted on your phone, there is no account to create, and there are no ads.
+Shabd keeps everything you write in one calm place: notes, a daily journal and a task planner. It keeps it private, too. Every note is encrypted on your phone, there is no account to create, and there are no ads.
 
 WRITE
 • Format with Markdown: headings, bold, italic, lists and links, with a one-tap toolbar
