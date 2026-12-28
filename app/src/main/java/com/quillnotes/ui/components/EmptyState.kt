@@ -55,7 +55,8 @@ fun EmptyState(
             text = title,
             style = MaterialTheme.typography.headlineMedium,
             color = scheme.onBackground,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
         Text(

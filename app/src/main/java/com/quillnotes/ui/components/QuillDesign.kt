@@ -154,7 +154,10 @@ fun ScreenHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.displayMedium,
-            color = MaterialTheme.colorScheme.onBackground
+            color = MaterialTheme.colorScheme.onBackground,
+            // Full width, not wrapped: with the tight letter spacing, Devanagari measures slightly
+            // narrower than it lays out, and a one-word title such as "नोट्स" broke in two.
+            modifier = Modifier.fillMaxWidth()
         )
         if (subtitle != null) {
             Spacer(Modifier.height(2.dp))

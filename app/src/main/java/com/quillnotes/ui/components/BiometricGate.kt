@@ -174,7 +174,8 @@ fun LockedScreen(onUnlock: () -> Unit) {
                 stringResource(R.string.locked_title),
                 style = MaterialTheme.typography.displaySmall,
                 color = scheme.onBackground,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(8.dp))
             Text(
