@@ -30,8 +30,8 @@ android {
         applicationId = "com.quillnotes"
         minSdk = 31 // Android 12 — supports last 3 major versions (12, 13, 14/15)
         targetSdk = 35
-        versionCode = 5
-        versionName = "2.4.0"
+        versionCode = 6
+        versionName = "2.4.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

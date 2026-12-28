@@ -11,6 +11,8 @@ import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential
+import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAuthIOException
+import com.google.api.client.googleapis.json.GoogleJsonResponseException
 import com.google.api.client.http.ByteArrayContent
 import com.google.api.client.http.javanet.NetHttpTransport
 import com.google.api.client.json.gson.GsonFactory
@@ -64,18 +66,23 @@ class GoogleDriveSyncService @Inject constructor(
 
     private var driveService: Drive? = null
 
+    @Volatile
+    override var lastError: SyncError? = null
+        private set
+
     // ── Authentication ─────────────────────────────────────────
 
     /** Intent to launch (via the Activity Result API) to show the account picker / consent screen. */
     fun getSignInIntent(): Intent = signInClient.signInIntent
 
     /** Completes sign-in using the Intent data returned from [getSignInIntent]'s activity result. */
-    suspend fun completeSignIn(data: Intent?): Boolean = withContext(Dispatchers.IO) {
+    suspend fun completeSignIn(data: Intent?): SignInResult = withContext(Dispatchers.IO) {
         try {
             val account = GoogleSignIn.getSignedInAccountFromIntent(data)
                 .getResult(ApiException::class.java)
+            if (!GoogleSignIn.hasPermissions(account, driveScope)) return@withContext SignInResult.DriveNotAllowed
             buildDriveService(account)
-            true
+            SignInResult.Success
         } catch (e: ApiException) {
             Log.e(
                 TAG,
@@ -87,11 +94,11 @@ class GoogleDriveSyncService @Inject constructor(
                 e
             )
             driveService = null
-            false
+            SignInResult.fromStatusCode(e.statusCode)
         } catch (e: Exception) {
             Log.e(TAG, "Google sign-in failed", e)
             driveService = null
-            false
+            SignInResult.Failed(e::class.java.simpleName)
         }
     }
 
@@ -128,6 +135,15 @@ class GoogleDriveSyncService @Inject constructor(
             // Best effort — local state is already cleared above.
         }
         Unit
+    }
+
+    private fun classify(e: Exception): SyncError? = when {
+        e is GoogleJsonResponseException && e.statusCode == 403 &&
+            e.details?.errors.orEmpty().any { it.reason == "accessNotConfigured" } -> SyncError.CLOUD_API_DISABLED
+        e is GoogleJsonResponseException && e.statusCode == 401 -> SyncError.ACCESS_DENIED
+        e is GoogleJsonResponseException && e.details?.errors.orEmpty().any { it.reason == "insufficientPermissions" } -> SyncError.ACCESS_DENIED
+        e is GoogleAuthIOException -> SyncError.ACCESS_DENIED
+        else -> null
     }
 
     private fun buildDriveService(account: GoogleSignInAccount) {
@@ -204,16 +220,19 @@ class GoogleDriveSyncService @Inject constructor(
                 val result = service.files().list()
                     .setSpaces("appDataFolder")
                     .setFields("nextPageToken, files(id, name)")
-                    .setQ("name contains '.qnote'")
                     .setPageSize(1000)
                     .setPageToken(pageToken)
                     .execute()
-                result.files.orEmpty().forEach { files[it.id] = it.name }
+                // Filtered here, not in the query: Drive's "name contains" matches the start of words,
+                // so asking it for ".qnote" can miss every file. The folder holds only Quill's files.
+                result.files.orEmpty().filter { it.name.orEmpty().endsWith(".qnote") }.forEach { files[it.id] = it.name }
                 pageToken = result.nextPageToken
             } while (pageToken != null)
+            lastError = null
             files
         } catch (e: Exception) {
             Log.e(TAG, "Failed to list Drive files", e)
+            lastError = classify(e)
             null
         }
     }

@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.quillnotes.R
 import com.quillnotes.data.sync.MIN_PASSPHRASE_LENGTH
+import com.quillnotes.data.sync.SignInResult
 import com.quillnotes.data.sync.SyncError
 import com.quillnotes.ui.util.UiText
 import com.quillnotes.ui.util.uiText
@@ -33,9 +34,21 @@ data class SyncUiState(
 )
 
 /** The translated sentence for a failed backup step or sync. [count] fills the plural-ish messages. */
+/** What to tell the user after a sign-in that did not succeed; null when it did. */
+private fun SignInResult.errorText(): UiText? = when (this) {
+    SignInResult.Success -> null
+    SignInResult.Cancelled -> uiText(R.string.sync_signin_cancelled)
+    SignInResult.Offline -> uiText(R.string.sync_err_offline)
+    SignInResult.AppNotRegistered -> uiText(R.string.sync_signin_not_registered)
+    SignInResult.DriveNotAllowed -> uiText(R.string.sync_signin_drive_not_allowed)
+    is SignInResult.Failed -> uiText(R.string.sync_signin_failed_code, code)
+}
+
 fun SyncError.toUiText(count: Int = 0): UiText = when (this) {
     SyncError.NOT_CONNECTED -> uiText(R.string.sync_err_not_connected)
     SyncError.OFFLINE -> uiText(R.string.sync_err_offline)
+    SyncError.CLOUD_API_DISABLED -> uiText(R.string.sync_err_api_disabled)
+    SyncError.ACCESS_DENIED -> uiText(R.string.sync_err_access_denied)
     SyncError.PASSPHRASE_TOO_SHORT -> uiText(R.string.sync_err_too_short, MIN_PASSPHRASE_LENGTH)
     SyncError.BACKUP_EXISTS -> uiText(R.string.sync_err_backup_exists)
     SyncError.KEY_UPLOAD_FAILED -> uiText(R.string.sync_err_key_upload)
@@ -90,7 +103,8 @@ class SyncViewModel @Inject constructor(
     fun onGoogleSignInResult(data: Intent?) {
         viewModelScope.launch {
             _uiState.update { it.copy(isSyncing = true, message = uiText(R.string.sync_connecting, SyncProvider.GOOGLE_DRIVE.displayName)) }
-            val success = syncManager.completeGoogleSignIn(data)
+            val result = syncManager.completeGoogleSignIn(data)
+            val success = result == SignInResult.Success
             prefsRepository.setSyncProvider(if (success) SyncProvider.GOOGLE_DRIVE.key else SyncProvider.NONE.key)
             _uiState.update {
                 it.copy(
@@ -98,10 +112,10 @@ class SyncViewModel @Inject constructor(
                     isConnected = success,
                     provider = if (success) SyncProvider.GOOGLE_DRIVE else SyncProvider.NONE,
                     message = if (success) uiText(R.string.sync_connected_to, SyncProvider.GOOGLE_DRIVE.displayName) else null,
-                    error = if (!success) uiText(R.string.sync_google_failed) else null
+                    error = result.errorText()
                 )
             }
-            if (success) checkBackupKey()
+            if (success) checkBackupKey(reportFailure = true)
         }
     }
 
@@ -139,8 +153,13 @@ class SyncViewModel @Inject constructor(
     }
 
     /** Asks for a passphrase when this phone has no backup key yet. */
-    private suspend fun checkBackupKey() {
-        val prompt = when (syncManager.backupKeyState()) {
+    private suspend fun checkBackupKey(reportFailure: Boolean = false) {
+        val keyState = syncManager.backupKeyState()
+        if (keyState == BackupKeyState.UNKNOWN && reportFailure) {
+            syncNow() // signed in, but Drive did not answer: syncing reports why
+            return
+        }
+        val prompt = when (keyState) {
             BackupKeyState.NEEDS_SETUP -> PassphrasePrompt.SETUP
             BackupKeyState.NEEDS_PASSPHRASE -> PassphrasePrompt.UNLOCK
             BackupKeyState.READY, BackupKeyState.UNKNOWN -> PassphrasePrompt.NONE

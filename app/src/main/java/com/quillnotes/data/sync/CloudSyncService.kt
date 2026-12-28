@@ -7,6 +7,9 @@ package com.quillnotes.data.sync
  */
 interface CloudSyncService {
 
+    /** Why the most recent [listFiles] failed, when the service can tell; null means a plain connection problem. */
+    val lastError: SyncError? get() = null
+
     /** Returns true if the user is currently authenticated. */
     suspend fun isAuthenticated(): Boolean
 

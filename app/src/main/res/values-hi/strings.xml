@@ -392,7 +392,6 @@
     <string name="sync_passphrase_restore">पुनर्स्थापित करें</string>
     <string name="sync_connecting">%1$s से जुड़ रहे हैं…</string>
     <string name="sync_connected_to">%1$s से जुड़ गया</string>
-    <string name="sync_google_failed">Google साइन-इन रद्द हो गया या विफल रहा। कृपया फिर से प्रयास करें।</string>
     <string name="sync_connect_failed">जुड़ नहीं सका। कृपया फिर से प्रयास करें।</string>
     <string name="sync_disconnected">डिस्कनेक्ट हो गया</string>
     <string name="sync_up_to_date">सब कुछ अद्यतन है</string>
@@ -476,4 +475,10 @@
     <string name="msg_camera_unavailable">इस फ़ोन पर कोई कैमरा ऐप उपलब्ध नहीं है</string>
     <string name="format_color">नोट का रंग</string>
     <string name="format_color_close">फ़ॉर्मेटिंग पर वापस</string>
+    <string name="sync_signin_cancelled">साइन-इन पूरा होने से पहले बंद हो गया। अगर Google ने “Access blocked” दिखाया, तो यह Google खाता ऐप की टेस्ट-यूज़र सूची में नहीं है।</string>
+    <string name="sync_signin_not_registered">Google, Quill की इस कॉपी को नहीं पहचानता (त्रुटि 10)। इसका पैकेज नाम और साइनिंग फ़िंगरप्रिंट Google Cloud में दर्ज होना चाहिए।</string>
+    <string name="sync_signin_drive_not_allowed">बैकअप रखने के लिए Quill को आपके Drive की अनुमति चाहिए। फिर से कनेक्ट करें और Google Drive वाला बॉक्स चुनें।</string>
+    <string name="sync_signin_failed_code">Google साइन-इन विफल रहा (त्रुटि %1$s)। कृपया फिर से प्रयास करें।</string>
+    <string name="sync_err_api_disabled">Google Cloud में इस ऐप के लिए Google Drive API बंद है। उसे चालू करें, कुछ मिनट रुकें और फिर प्रयास करें।</string>
+    <string name="sync_err_access_denied">Google अब इस साइन-इन को स्वीकार नहीं करता। डिस्कनेक्ट करें, फिर दोबारा कनेक्ट करें।</string>
 </resources>

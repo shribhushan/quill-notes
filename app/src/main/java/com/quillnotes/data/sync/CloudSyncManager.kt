@@ -37,6 +37,8 @@ class CloudSyncManager @Inject constructor(
     private suspend fun activeService(): CloudSyncService? =
         listOf(googleDriveService, oneDriveService).firstOrNull { it.isAuthenticated() }
 
+    private fun CloudSyncService.listError(): SyncError = lastError ?: SyncError.OFFLINE
+
     suspend fun isConnected(provider: SyncProvider): Boolean =
         serviceFor(provider)?.isAuthenticated() ?: false
 
@@ -51,7 +53,7 @@ class CloudSyncManager @Inject constructor(
     fun getGoogleSignInIntent(): Intent = googleDriveService.getSignInIntent()
 
     /** Completes Google sign-in using the Intent data from [getGoogleSignInIntent]'s activity result. */
-    suspend fun completeGoogleSignIn(data: Intent?): Boolean = googleDriveService.completeSignIn(data)
+    suspend fun completeGoogleSignIn(data: Intent?): SignInResult = googleDriveService.completeSignIn(data)
 
     // ── Backup key ─────────────────────────────────────────────
 
@@ -66,7 +68,7 @@ class CloudSyncManager @Inject constructor(
     suspend fun setUpBackup(passphrase: CharArray): SyncError? = syncMutex.withLock {
         if (passphrase.size < MIN_PASSPHRASE_LENGTH) return SyncError.PASSPHRASE_TOO_SHORT
         val service = activeService() ?: return SyncError.NOT_CONNECTED
-        val files = service.listFiles() ?: return SyncError.OFFLINE
+        val files = service.listFiles() ?: return service.listError()
         if (files.containsValue(BACKUP_KEY_FILE_NAME)) return SyncError.BACKUP_EXISTS
         val dataKey = BackupKeyCrypto.newDataKey()
         val info = withContext(Dispatchers.Default) { BackupKeyCrypto.wrap(dataKey, passphrase) }
@@ -79,7 +81,7 @@ class CloudSyncManager @Inject constructor(
     /** Restores access on this phone using the passphrase chosen at setup. Returns the reason it failed, or null. */
     suspend fun unlockBackup(passphrase: CharArray): SyncError? = syncMutex.withLock {
         val service = activeService() ?: return SyncError.NOT_CONNECTED
-        val files = service.listFiles() ?: return SyncError.OFFLINE
+        val files = service.listFiles() ?: return service.listError()
         val keyFileId = files.entries.firstOrNull { it.value == BACKUP_KEY_FILE_NAME }?.key
             ?: return SyncError.NO_BACKUP_FOUND
         val bytes = service.downloadFile(keyFileId) ?: return SyncError.KEY_DOWNLOAD_FAILED
@@ -94,7 +96,7 @@ class CloudSyncManager @Inject constructor(
 
     suspend fun sync(repo: NoteRepository): SyncResult = syncMutex.withLock {
         val service = activeService() ?: return SyncResult.Failure(SyncError.NOT_CONNECTED)
-        val remoteFiles = service.listFiles() ?: return SyncResult.Failure(SyncError.OFFLINE)
+        val remoteFiles = service.listFiles() ?: return SyncResult.Failure(service.listError())
 
         val dataKey = keyStore.get()
         if (dataKey == null) {

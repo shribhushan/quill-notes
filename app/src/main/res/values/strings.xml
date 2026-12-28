@@ -412,7 +412,6 @@
     <string name="sync_passphrase_restore">Restore</string>
     <string name="sync_connecting">Connecting to %1$s…</string>
     <string name="sync_connected_to">Connected to %1$s</string>
-    <string name="sync_google_failed">Google sign-in was cancelled or failed. Please try again.</string>
     <string name="sync_connect_failed">Failed to connect. Please try again.</string>
     <string name="sync_disconnected">Disconnected</string>
     <string name="sync_up_to_date">Everything is up to date</string>
@@ -496,4 +495,10 @@
     <string name="msg_camera_unavailable">No camera app is available on this phone</string>
     <string name="format_color">Note colour</string>
     <string name="format_color_close">Back to formatting</string>
+    <string name="sync_signin_cancelled">Sign-in was closed before it finished. If Google showed “Access blocked”, this Google account isn’t on the app’s test-user list.</string>
+    <string name="sync_signin_not_registered">Google doesn’t recognise this copy of Quill (error 10). Its package name and signing fingerprint must be registered in Google Cloud.</string>
+    <string name="sync_signin_drive_not_allowed">Quill needs permission to store its backup in your Drive. Connect again and tick the Google Drive box.</string>
+    <string name="sync_signin_failed_code">Google sign-in failed (error %1$s). Please try again.</string>
+    <string name="sync_err_api_disabled">The Google Drive API is switched off for this app in Google Cloud. Turn it on there, wait a few minutes and try again.</string>
+    <string name="sync_err_access_denied">Google no longer accepts this sign-in. Disconnect, then connect again.</string>
 </resources>

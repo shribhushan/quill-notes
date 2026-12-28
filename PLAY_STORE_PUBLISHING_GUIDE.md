@@ -33,8 +33,9 @@ Quill Notes to the Google Play Store.
 
 **Step 2.1a — Get your SHA-1 fingerprint:**
 ```bash
-# For debug keystore:
-keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+# Debug and sideload builds are signed with the key checked into this repo, NOT ~/.android/debug.keystore:
+keytool -list -v -keystore app/ci-debug.keystore -storepass android
+# SHA1: 66:0F:60:FC:27:15:2C:AD:3A:00:D3:62:D3:EF:A8:1D:82:61:10:81
 
 # For release keystore (replace paths):
 keytool -list -v -keystore /path/to/release.keystore -alias your_alias
